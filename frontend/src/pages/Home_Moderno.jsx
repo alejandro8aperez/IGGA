@@ -133,6 +133,108 @@ const categories = [
     { id: 'administración', name: 'Administración', icon: Building2 }
 ];
 
+// Definir ModuleModal fuera de Home para mejor rendimiento
+function ModuleModal({ module, onClose }) {
+    const Component = module.component;
+
+    useEffect(() => {
+        const handler = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', handler);
+        document.body.style.overflow = 'hidden';
+        return () => {
+            window.removeEventListener('keydown', handler);
+            document.body.style.overflow = '';
+        };
+    }, [onClose]);
+
+    return (
+        <div
+            onClick={onClose}
+            style={{
+                position: 'fixed', 
+                inset: 0, 
+                zIndex: 9999,
+                background: 'rgba(0,0,0,0.8)',
+                backdropFilter: 'blur(6px)',
+                display: 'flex', 
+                alignItems: 'flex-start',
+                justifyContent: 'center',
+                padding: '16px',
+                overflowY: 'auto'
+            }}
+        >
+            <div
+                onClick={e => e.stopPropagation()}
+                style={{
+                    background: '#1e293b',
+                    border: `2px solid ${module.color}`,
+                    borderRadius: '16px',
+                    width: '100%',
+                    maxWidth: '1400px',
+                    minHeight: 'calc(100vh - 32px)',
+                    maxHeight: 'calc(100vh - 32px)',
+                    boxShadow: `0 30px 80px rgba(0,0,0,0.7), 0 0 50px ${module.color}33`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    overflow: 'hidden'
+                }}
+            >
+                <div style={{
+                    background: `linear-gradient(135deg, ${module.color} 0%, ${module.color}dd 100%)`,
+                    padding: '1.5rem',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center'
+                }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <div style={{
+                            width: '40px',
+                            height: '40px',
+                            background: 'rgba(255,255,255,0.2)',
+                            borderRadius: '12px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'white'
+                        }}>
+                            <module.icon size={24} />
+                        </div>
+                        <div>
+                            <h2 style={{ color: 'white', margin: 0, fontSize: '1.5rem', fontWeight: '700' }}>
+                                {module.name}
+                            </h2>
+                            <p style={{ color: 'rgba(255,255,255,0.8)', margin: '0.25rem 0 0 0', fontSize: '0.9rem' }}>
+                                {module.description}
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={onClose}
+                        style={{
+                            background: 'rgba(255,255,255,0.2)',
+                            color: 'white',
+                            border: 'none',
+                            padding: '0.75rem',
+                            borderRadius: '8px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            transition: 'all 0.2s'
+                        }}
+                    >
+                        <X size={20} />
+                        Cerrar
+                    </button>
+                </div>
+                <div style={{ flex: 1, overflow: 'auto', background: '#f8fafc' }}>
+                    <Component />
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export default function Home() {
     const navigate = useNavigate();
     const [activeModule, setActiveModule] = useState(null);
@@ -163,107 +265,6 @@ export default function Home() {
     const closeModule = () => {
         setActiveModule(null);
     };
-
-    function ModuleModal({ module, onClose }) {
-        const Component = module.component;
-
-        useEffect(() => {
-            const handler = (e) => { if (e.key === 'Escape') onClose(); };
-            window.addEventListener('keydown', handler);
-            document.body.style.overflow = 'hidden';
-            return () => {
-                window.removeEventListener('keydown', handler);
-                document.body.style.overflow = '';
-            };
-        }, [onClose]);
-
-        return (
-            <div
-                onClick={onClose}
-                style={{
-                    position: 'fixed', 
-                    inset: 0, 
-                    zIndex: 9999,
-                    background: 'rgba(0,0,0,0.8)',
-                    backdropFilter: 'blur(6px)',
-                    display: 'flex', 
-                    alignItems: 'flex-start',
-                    justifyContent: 'center',
-                    padding: '16px',
-                    overflowY: 'auto'
-                }}
-            >
-                <div
-                    onClick={e => e.stopPropagation()}
-                    style={{
-                        background: '#1e293b',
-                        border: `2px solid ${module.color}`,
-                        borderRadius: '16px',
-                        width: '100%',
-                        maxWidth: '1400px',
-                        minHeight: 'calc(100vh - 32px)',
-                        maxHeight: 'calc(100vh - 32px)',
-                        boxShadow: `0 30px 80px rgba(0,0,0,0.7), 0 0 50px ${module.color}33`,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        overflow: 'hidden'
-                    }}
-                >
-                    <div style={{
-                        background: `linear-gradient(135deg, ${module.color} 0%, ${module.color}dd 100%)`,
-                        padding: '1.5rem',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center'
-                    }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <div style={{
-                                width: '40px',
-                                height: '40px',
-                                background: 'rgba(255,255,255,0.2)',
-                                borderRadius: '12px',
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                color: 'white'
-                            }}>
-                                <module.icon size={24} />
-                            </div>
-                            <div>
-                                <h2 style={{ color: 'white', margin: 0, fontSize: '1.5rem', fontWeight: '700' }}>
-                                    {module.name}
-                                </h2>
-                                <p style={{ color: 'rgba(255,255,255,0.8)', margin: '0.25rem 0 0 0', fontSize: '0.9rem' }}>
-                                    {module.description}
-                                </p>
-                            </div>
-                        </div>
-                        <button
-                            onClick={onClose}
-                            style={{
-                                background: 'rgba(255,255,255,0.2)',
-                                color: 'white',
-                                border: 'none',
-                                padding: '0.75rem',
-                                borderRadius: '8px',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '0.5rem',
-                                transition: 'all 0.2s'
-                            }}
-                        >
-                            <X size={20} />
-                            Cerrar
-                        </button>
-                    </div>
-                    <div style={{ flex: 1, overflow: 'auto', background: '#f8fafc' }}>
-                        <Component />
-                    </div>
-                </div>
-            </div>
-        );
-    }
 
     if (activeModule) {
         return <ModuleModal module={activeModule} onClose={closeModule} />;

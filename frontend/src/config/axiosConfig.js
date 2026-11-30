@@ -1,5 +1,5 @@
 // ============================================================
-//  axiosConfig.js  ï¿½  ERP-8AMPERIOS
+//  axiosConfig.js  –  ERP-8AMPERIOS
 // ============================================================
 import axios from 'axios';
 
@@ -13,7 +13,7 @@ console.log('[ERP] Conectando al Backend en:', BASE_URL);
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
-  timeout: 90000,
+  timeout: 30000,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -29,7 +29,7 @@ const processQueue = (error, token = null) => {
 };
 
 const performLogout = () => {
-  console.warn('[ERP] Refresh token invï¿½lido o expirado. Cerrando sesiï¿½n.');
+  console.warn('[ERP] Refresh token inválido o expirado. Cerrando sesión.');
   localStorage.removeItem('access_token');
   localStorage.removeItem('refresh_token');
   if (window.location.pathname !== '/login') {
@@ -39,10 +39,6 @@ const performLogout = () => {
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    // Normalizar dobles slashes en la URL (p.ej. BASE_URL + '/compras/' => /api//compras/)
-    if (config.url) {
-      config.url = config.url.replace(/([^:/])\/{2,}/g, '$1/');
-    }
     const token = localStorage.getItem('access_token');
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

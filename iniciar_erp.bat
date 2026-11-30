@@ -1,83 +1,127 @@
 @echo off
 chcp 65001 >nul
-title AQUA-8 - Iniciando Sistema...
-color 0B
-
-echo ============================================
-echo    AQUA-8 - Capitulos de Ingenieria
-echo    8AMPERIOS SAS
-echo ============================================
-echo.
-
-REM Verificar que existen las carpetas
-if not exist "C:\Users\ASUS}\Desktop\RELX\backend" (
-    echo [ERROR] No se encontro la carpeta backend
-    pause
-    exit /b 1
-)
-
-if not exist "C:\Users\ASUS}\Desktop\RELX\frontend" (
-    echo [ERROR] No se encontro la carpeta frontend
-    pause
-    exit /b 1
-)
-
-echo [1/4] Verificando entorno virtual backend...
-cd /d "C:\Users\ASUS}\Desktop\RELX\backend"
-if not exist "venv\Scripts\activate.bat" (
-    echo [INFO] Creando entorno virtual...
-    python -m venv venv
-)
-
-echo [2/4] Activando entorno virtual...
-call venv\Scripts\activate.bat
-
-echo [3/4] Verificando dependencias backend...
-pip show django >nul 2>&1
-if errorlevel 1 (
-    echo [INFO] Instalando dependencias backend...
-    pip install -r requirements.txt
-)
-
-echo [4/4] Verificando base de datos...
-if not exist "db.sqlite3" (
-    echo [INFO] Creando base de datos...
-    python manage.py migrate
-    echo [INFO] Creando superusuario...
-    python manage.py createsuperuser
-    echo [INFO] Cargando capitulos maestros...
-    python manage.py shell < ..\scripts\init_db.py
-)
+title ERP 8AMPERIOS
 
 echo.
-echo ============================================
-echo    Iniciando servicios...
-echo ============================================
+echo  ==========================================
+echo    ERP 8AMPERIOS - Inicio Local
+echo  ==========================================
 echo.
 
-REM Abrir backend en nueva ventana
-start "AQUA-8 BACKEND" cmd /k "cd /d C:\Users\ASUS}\Desktop\RELX\backend && venv\Scripts\activate.bat && python manage.py runserver"
+REM ── Buscar proyecto ───────────────────────────────────────
+set "ERP="
+for %%D in (
+    "C:\Postgres\ERP-8AMPERIOS"
+    "%USERPROFILE%\ERP-8AMPERIOS"
+    "%USERPROFILE%\Documents\ERP-8AMPERIOS"
+    "%USERPROFILE%\Desktop\ERP-8AMPERIOS"
+    "C:\ERP-8AMPERIOS"
+) do (
+    if exist "%%~D\manage.py" (
+        set "ERP=%%~D"
+        goto :erp_encontrado
+    )
+)
+echo [ERROR] No se encontro el proyecto. Introduce la ruta manualmente:
+set /p ERP="Ruta: "
+if not exist "%ERP%\manage.py" (
+    echo [ERROR] No existe manage.py en esa ruta.
+    pause & exit /b 1
+)
 
-timeout /t 3 /nobreak >nul
+:erp_encontrado
+echo [OK] Proyecto : %ERP%
 
-REM Abrir frontend en nueva ventana
-start "AQUA-8 FRONTEND" cmd /k "cd /d C:\Users\ASUS}\Desktop\RELX\frontend && npm run dev"
+REM ── Buscar venv ───────────────────────────────────────────
+set "VENV="
+for %%V in (
+    "%ERP%\venv"
+    "C:\Postgres\venv"
+    "%ERP%\.venv"
+    "%USERPROFILE%\venv"
+) do (
+    if exist "%%~V\Scripts\activate.bat" (
+        set "VENV=%%~V"
+        goto :venv_encontrado
+    )
+)
+echo [ERROR] No se encontro el venv.
+echo         Crealo con:  python -m venv venv
+pause & exit /b 1
 
-timeout /t 3 /nobreak >nul
+:venv_encontrado
+echo [OK] Venv     : %VENV%
 
-echo [OK] Backend iniciado en http://localhost:8000
-echo [OK] Frontend iniciado en http://localhost:5173
+REM ── Crear .env si no existe ───────────────────────────────
+if not exist "%ERP%\.env" (
+    echo DEBUG=True> "%ERP%\.env"
+    echo USE_S3=False>> "%ERP%\.env"
+    echo SECRET_KEY=django-insecure-8amp-local-dev-key>> "%ERP%\.env"
+    echo [OK] .env creado
+) else (
+    echo [OK] .env ya existe
+)
+
+REM ── Crear frontend/.env.local si no existe ────────────────
+if not exist "%ERP%\frontend\.env.local" (
+    echo VITE_API_URL=http://localhost:8000/api> "%ERP%\frontend\.env.local"
+    echo [OK] frontend\.env.local creado
+) else (
+    echo [OK] frontend\.env.local ya existe
+)
+
 echo.
+
+REM ── Script temporal Backend ───────────────────────────────
+set "BAT_BACK=%TEMP%\erp_backend.bat"
+echo @echo off                                              > "%BAT_BACK%"
+echo title ERP BACKEND - Django                           >> "%BAT_BACK%"
+echo cd /d "%ERP%"                                        >> "%BAT_BACK%"
+echo call "%VENV%\Scripts\activate.bat"                   >> "%BAT_BACK%"
+echo echo.                                                >> "%BAT_BACK%"
+echo echo  Backend Django corriendo en http://localhost:8000 >> "%BAT_BACK%"
+echo echo  Ctrl+C para detener                            >> "%BAT_BACK%"
+echo echo.                                                >> "%BAT_BACK%"
+echo python manage.py runserver 0.0.0.0:8000              >> "%BAT_BACK%"
+echo pause                                                >> "%BAT_BACK%"
+
+REM ── Script temporal Frontend ──────────────────────────────
+set "BAT_FRONT=%TEMP%\erp_frontend.bat"
+echo @echo off                                            > "%BAT_FRONT%"
+echo title ERP FRONTEND - Vite                           >> "%BAT_FRONT%"
+echo cd /d "%ERP%\frontend"                              >> "%BAT_FRONT%"
+echo if not exist node_modules (                         >> "%BAT_FRONT%"
+echo     echo Instalando dependencias npm...             >> "%BAT_FRONT%"
+echo     npm install                                     >> "%BAT_FRONT%"
+echo )                                                   >> "%BAT_FRONT%"
+echo echo.                                               >> "%BAT_FRONT%"
+echo echo  Frontend Vite corriendo en http://localhost:5173 >> "%BAT_FRONT%"
+echo echo  Ctrl+C para detener                           >> "%BAT_FRONT%"
+echo echo.                                               >> "%BAT_FRONT%"
+echo npm run dev                                         >> "%BAT_FRONT%"
+echo pause                                               >> "%BAT_FRONT%"
+
+REM ── Lanzar servidores ─────────────────────────────────────
+echo [1/2] Iniciando Backend Django...
+start "ERP BACKEND" "%BAT_BACK%"
+timeout /t 6 /nobreak >nul
+
+echo [2/2] Iniciando Frontend Vite...
+start "ERP FRONTEND" "%BAT_FRONT%"
+timeout /t 7 /nobreak >nul
+
+REM ── Abrir navegador ───────────────────────────────────────
 echo Abriendo navegador...
-start http://localhost:5174/
+start http://localhost:5173
 
 echo.
-echo ============================================
-echo    AQUA-8 esta corriendo!
-echo    Backend:  http://localhost:8000
-echo    Frontend: http://localhost:5174
-echo    Admin:    http://localhost:8000/admin
-echo ============================================
+echo  ==========================================
+echo    ERP corriendo:
+echo    Frontend  →  http://localhost:5173
+echo    Backend   →  http://localhost:8000
+echo    Admin     →  http://localhost:8000/admin
+echo  ==========================================
 echo.
-echo Presiona cualquier tecla para cerrar esta ventana...
-pause >nul
+echo  Cierra las ventanas CMD para detener el ERP.
+echo.
+pause

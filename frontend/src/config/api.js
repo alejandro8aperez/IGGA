@@ -19,6 +19,7 @@ export const API = {
   // ---------------------------------------------------------------------------
   CRM: {
     CLIENTES:      'crm/clientes/',
+    CONTACTOS:     'crm/contactos/',
     COTIZACIONES:  'crm/cotizaciones/',
     OPORTUNIDADES: 'crm/oportunidades/',
   },
@@ -74,10 +75,10 @@ export const API = {
   // ---------------------------------------------------------------------------
   PRODUCTOS: {
     RESUMEN: 'inventario/productos/resumen/',
-    GRUPOS_MATERIAL: 'productos/grupos-material/',
-    FAMILIAS: 'productos/familias/',
-    TIPOS_EMPAQUE: 'productos/tipos-empaque/',
-    POR_CODIGO_BARRAS: 'productos/maestro/por-codigo-barras/',
+    GRUPOS_MATERIAL: 'inventario/grupos-material/',
+    FAMILIAS: 'inventario/familias/',
+    TIPOS_EMPAQUE: 'inventario/tipos-empaque/',
+    POR_CODIGO_BARRAS: 'inventario/productos/por-codigo-barras/',
   },
 
   // ---------------------------------------------------------------------------
@@ -138,10 +139,10 @@ export const API = {
   DASHBOARD: {
     GENERAL: 'dashboard/',
     STATS:   'dashboard/stats/',
-    CALCULAR_KPIS: 'kpis/kpis/calcular_todos/',
+    CALCULAR_KPIS: 'dashboard/calcular-kpis/',
   },
   KPIS: {
-    CALCULAR: 'kpis/kpis/calcular_todos/',
+    CALCULAR: 'dashboard/calcular-kpis/',
   },
 
   // ---------------------------------------------------------------------------
@@ -185,11 +186,7 @@ export const API = {
   // ---------------------------------------------------------------------------
   RRHH: {
     EMPLEADOS: 'rrhh/empleados/',
-    NOMINA:    'rrhh/nominas/',
-  },
-  NOMINA: {
-    PERIODOS: 'rrhh/periodos-nomina/',
-    NOMINAS:  'rrhh/nominas/',
+    NOMINA:    'rrhh/nomina/',
   },
 
   // ---------------------------------------------------------------------------
@@ -205,7 +202,7 @@ export const API = {
   // ---------------------------------------------------------------------------
   CONTABILIDAD: {
     ASIENTOS: 'contabilidad/asientos/',
-    PUC:      'contabilidad/cuentas/',
+    PUC:      'contabilidad/puc/',
   },
 
   // ---------------------------------------------------------------------------
@@ -213,7 +210,7 @@ export const API = {
   // ---------------------------------------------------------------------------
   POS: {
     VENTAS:    'pos/ventas/',
-    PRODUCTOS: 'inventario/productos/',
+    PRODUCTOS: 'pos/productos/',
   },
 
   // ---------------------------------------------------------------------------
@@ -229,7 +226,7 @@ export const API = {
   // ---------------------------------------------------------------------------
   CALIDAD: {
     INSPECCIONES: 'calidad/inspecciones/',
-    NO_CONFORMIDADES: 'calidad/noconformidades/',
+    NO_CONFORMIDADES: 'calidad/no-conformidades/',
   },
 
   // ---------------------------------------------------------------------------
@@ -245,7 +242,7 @@ export const API = {
   // ---------------------------------------------------------------------------
   MARKETING: {
     CAMPANAS:  'marketing/campanas/',
-    CONTACTOS: 'marketing/leads/',
+    CONTACTOS: 'marketing/contactos/',
   },
 
   // ---------------------------------------------------------------------------
@@ -267,8 +264,8 @@ export const API = {
   // MRP
   // ---------------------------------------------------------------------------
   MRP: {
-    PLANES:   'mrp/plan-maestro-produccion/',
-    REQUISICION: 'mrp/requerimientos-materiales/',
+    PLANES:      'mrp/planes/',
+    REQUISICION: 'mrp/requisiciones/',
   },
 
 };

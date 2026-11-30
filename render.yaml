@@ -1,19 +1,19 @@
 services:
-  # Base de Datos PostgreSQL
+  # ── Base de Datos PostgreSQL ──────────────────────────────────────────────
   - type: database
     name: erp-db-a37b
     databaseName: erp_8amperios
     user: erp_admin
     plan: free
 
-  # Backend - Django Web Service
+  # ── Backend Django ────────────────────────────────────────────────────────
   - type: web
     name: erp-backend-a37b
     runtime: python
     plan: free
     buildCommand: "chmod +x build.sh && ./build.sh"
-    startCommand: "gunicorn erp_core.wsgi:application"
-    healthCheckPath: /api/health/    # ← NUEVO: evita hibernación en Render
+    startCommand: "chmod +x start.sh && ./start.sh"
+    healthCheckPath: /api/health/
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -23,6 +23,8 @@ services:
         generateValue: true
       - key: DEBUG
         value: "False"
+      - key: PYTHON_VERSION
+        value: "3.11.0"
       - key: ALLOWED_HOSTS
         value: "erp-backend-a37b.onrender.com,.onrender.com,localhost,127.0.0.1"
       - key: CORS_ALLOW_ALL_ORIGINS
@@ -32,7 +34,7 @@ services:
       - key: CSRF_TRUSTED_ORIGINS
         value: "https://erp-frontend-7798.onrender.com,https://erp-backend-a37b.onrender.com,https://*.onrender.com"
 
-  # Frontend - React Static Site
+  # ── Frontend React ────────────────────────────────────────────────────────
   - type: static
     name: erp-frontend-7798
     runtime: static
