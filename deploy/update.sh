@@ -36,7 +36,7 @@ npm install --silent
 set -a
 source /opt/erp/.env
 set +a
-VITE_API_URL="https://${ALLOWED_HOSTS%%,*}/api" npm run build 2>&1 | tail -3
+NODE_OPTIONS="--max-old-space-size=1536" VITE_API_URL="https://${ALLOWED_HOSTS%%,*}/api" npm run build 2>&1 | tail -3
 cd /opt/erp/backend
 
 log "6. Limpiando build anterior y copiando nuevo..."

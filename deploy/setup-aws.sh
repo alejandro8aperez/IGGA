@@ -135,7 +135,7 @@ deactivate
 log "Construyendo frontend React..."
 cd /opt/erp/backend/frontend
 npm install --silent
-VITE_API_URL="https://${DOMAIN}/api" npm run build
+NODE_OPTIONS="--max-old-space-size=1536" VITE_API_URL="https://${DOMAIN}/api" npm run build
 rm -rf /opt/erp/frontend/dist
 cp -r dist /opt/erp/frontend/
 
