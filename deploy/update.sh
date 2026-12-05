@@ -19,30 +19,30 @@ git pull origin main
 log "2. Instalando dependencias Python..."
 source venv/bin/activate
 pip install -r requirements.txt -q
-deactivate
 
 log "3. Ejecutando migraciones..."
-source venv/bin/activate
-export $(grep -v '^#' /opt/erp/.env | xargs)
+set -a
+source /opt/erp/.env
+set +a
 python manage.py migrate --no-input
-deactivate
 
 log "4. Recolectando archivos estáticos..."
-source venv/bin/activate
 python manage.py collectstatic --no-input --clear 2>&1 | tail -1
 deactivate
 
 log "5. Construyendo frontend..."
 cd frontend
 npm install --silent
+set -a
 source /opt/erp/.env
+set +a
 VITE_API_URL="https://${ALLOWED_HOSTS%%,*}/api" npm run build 2>&1 | tail -3
 cd /opt/erp/backend
 
 log "6. Limpiando build anterior y copiando nuevo..."
 rm -rf /opt/erp/frontend/dist
 cp -r frontend/dist /opt/erp/frontend/
-chown -R erp:erp /opt/erp/frontend
+chown -R erp:erp /opt/erp/backend /opt/erp/frontend /var/log/erp
 
 log "7. Reiniciando servicios..."
 systemctl restart erp-gunicorn

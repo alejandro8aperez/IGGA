@@ -97,8 +97,8 @@ urlpatterns = [
     path('test-image/<str:filename>/', test_image, name='test_image'),
 ]
 
-# Servir archivos de media localmente (cuando no se usa Cloudinary)
-if not getattr(settings, 'USE_CLOUDINARY', False):
+# Servir archivos de media localmente (cuando no se usa S3 ni Cloudinary)
+if not getattr(settings, 'USE_CLOUDINARY', False) and not getattr(settings, 'USE_S3', False):
     urlpatterns += [
         path('media/<path:path>', serve, {'document_root': settings.MEDIA_ROOT}),
     ]
