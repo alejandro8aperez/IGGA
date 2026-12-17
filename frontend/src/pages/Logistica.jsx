@@ -117,8 +117,8 @@ export default function Logistica() {
     const vehiculosDisponibles = vehiculos.filter(veh => veh.estado === 'disponible').length;
     const vehiculosEnRuta = vehiculos.filter(veh => veh.estado === 'en_ruta').length;
     const totalCapacidad = vehiculos.reduce((sum, veh) => sum + (Number(veh.capacidad) || 0), 0);
-    const enviosPendientes = envios.filter(env => env.estado === 'pendiente').length;
-    const enviosCompletados = envios.filter(env => env.estado === 'completado').length;
+    const _enviosPendientes = envios.filter(env => env.estado === 'pendiente').length;
+    const _enviosCompletados = envios.filter(env => env.estado === 'completado').length;
 
     if (loading) {
         return (

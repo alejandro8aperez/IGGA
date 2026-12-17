@@ -73,7 +73,7 @@ function Contabilidad() {
             setCuentas(resCuentas.data);
             setAsientos(resAsientos.data);
             setLoading(false);
-        } catch (err) {
+        } catch (_err) {
             setError('Error al cargar datos de Contabilidad.');
             setLoading(false);
         }

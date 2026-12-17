@@ -78,7 +78,7 @@ export default function InformeMensualPage() {
             setProyectos(Array.isArray(pRes.data) ? pRes.data : pRes.data.results || []);
             setEmpleados(Array.isArray(eRes.data) ? eRes.data : eRes.data.results || []);
             setError(null);
-        } catch (err) {
+        } catch (_err) {
             setError('Error al cargar datos iniciales.');
         } finally {
             setLoading(false);
@@ -89,7 +89,7 @@ export default function InformeMensualPage() {
         try {
             const rRes = await axiosInstance.get(API.INFORME_PERIODICO.MENSUALES);
             setReports(Array.isArray(rRes.data) ? rRes.data : rRes.data.results || []);
-        } catch { }
+        } catch { setReports([]); }
     };
 
     const fetchReportDetail = async (id) => {
@@ -113,7 +113,7 @@ export default function InformeMensualPage() {
             setSCurveData(Array.isArray(report.curva_s_data) ? report.curva_s_data : []);
             setMode('view');
             setError(null);
-        } catch (err) {
+        } catch (_err) {
             setError('Error al cargar detalle del informe.');
         } finally {
             setLoading(false);
@@ -198,7 +198,7 @@ export default function InformeMensualPage() {
     };
 
     const renderDot = (isProgramado) => (props) => {
-        const { cx, cy, payload, index } = props;
+        const { cx, cy, payload } = props;
         if (payload && payload.destacado) {
             return (
                 <svg x={cx - 4} y={cy - 4} width={8} height={8}>

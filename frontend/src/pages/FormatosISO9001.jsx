@@ -56,7 +56,6 @@ const MODULOS_ERP = [
   { id: 'compras', nombre: 'Compras', icono: ShoppingCart, color: '#3B82F6' },
   { id: 'ventas', nombre: 'Ventas', icono: TrendingUp, color: '#8B5CF6' },
   { id: 'mrp', nombre: 'MRP/SAP', icono: PackageOpen, color: '#EF4444' },
-  { id: 'kave', nombre: 'KAVE', icono: FileText, color: '#06B6D4' },
   { id: 'inventarios', nombre: 'Inventarios', icono: Archive, color: '#84CC16' },
   { id: 'mantenimiento', nombre: 'Mantenimiento', icono: Settings, color: '#F97316' },
   { id: 'rrhh', nombre: 'Recursos Humanos', icono: Users, color: '#EC4899' },
@@ -231,7 +230,7 @@ function ListaFormatos() {
   const [filtroModulo, setFiltroModulo] = useState('todos');
   const [filtroEstado, setFiltroEstado] = useState('todos');
   const [mostrarModal, setMostrarModal] = useState(false);
-  const [formatoSeleccionado, setFormatoSeleccionado] = useState(null);
+  const [formatoSeleccionado, _setFormatoSeleccionado] = useState(null);
 
   useEffect(() => {
     cargarFormatos();

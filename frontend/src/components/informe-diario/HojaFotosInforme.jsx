@@ -304,7 +304,7 @@ export function imprimirFotos(fotos, informe, layout = '4x6') {
     function _print() { if (_impreso) return; _impreso = true; window.print(); window.onafterprint = function() { window.close(); }; }
     window.onload = _print;
     setTimeout(_print, 5000);
-  <\/script>
+  </script>
 </body>
 </html>`;
 
@@ -317,7 +317,7 @@ export function imprimirFotos(fotos, informe, layout = '4x6') {
   ventana.document.close();
 }
 
-const HojaFotosInforme = ({ informeId, obraId, informe, onFotosChange, onAutoSave, startSlot = 1 }) => {
+const HojaFotosInforme = ({ informeId, obraId, onFotosChange, onAutoSave, startSlot = 1 }) => {
   const [fotos, setFotos]        = useState({});
   const [loading, setLoading]    = useState({});
   const [hovered, setHovered]    = useState(null);

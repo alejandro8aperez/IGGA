@@ -17,7 +17,7 @@ function Equipos() {
             try {
                 const res = await axiosInstance.get(BASE_URL + '/mantenimiento/equipos/');
                 setEquipos(res.data);
-            } catch (err) {
+            } catch (_err) {
                 setError('Error al cargar equipos.');
             } finally {
                 setLoading(false);

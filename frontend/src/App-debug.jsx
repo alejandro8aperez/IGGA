@@ -85,7 +85,7 @@ function Sidebar() {
 
 function AppContent() {
     const location = useLocation();
-    const { user } = useAuth();
+    useAuth();
 
     return (
         <div className={`app-layout ${location.pathname === '/' ? 'home-layout' : ''}`}>

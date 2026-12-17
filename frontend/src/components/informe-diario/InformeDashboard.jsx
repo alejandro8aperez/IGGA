@@ -8,7 +8,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { informeDiarioService, obraService } from "@/services/informeDiarioApi";
 
-export default function InformeDashboard({ onNuevoInforme }) {
+export default function InformeDashboard() {
   const [obraFiltro, setObraFiltro] = useState("todas");
 
   const { data: rawInformes = [], isLoading } = useQuery({

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 export function DropdownMenu({ children }) {
   const [open, setOpen] = useState(false);
   return <div style={{ position: 'relative', display: 'inline-block' }}>{typeof children === 'function' ? children({ open, setOpen }) : children}</div>;

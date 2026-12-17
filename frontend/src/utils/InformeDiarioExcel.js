@@ -45,7 +45,7 @@ const LIGHT_FILL  = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLORS
 //  HELPERS
 // ═══════════════════════════════════════════════════════════════
 
-function colLetter(n) {
+function _colLetter(n) {
   // Convierte índice 0-based a letra de columna: 0=A, 1=B, 25=Z, 26=AA, etc.
   let result = '';
   n++;

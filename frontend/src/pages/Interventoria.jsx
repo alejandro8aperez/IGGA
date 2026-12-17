@@ -16,7 +16,7 @@ const NIVEL_RIESGO = [
 ];
 
 export default function Interventoria() {
-    const navigate = useNavigate();
+    const _navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('contratos');
     const [contratos, setContratos] = useState([]);
     const [visitas, setVisitas] = useState([]);
@@ -143,7 +143,7 @@ export default function Interventoria() {
     const handleFieldChange = (field, value) => setFormData(prev => ({ ...prev, [field]: value }));
 
     const getContratoNombre = (id) => contratos.find(c => c.id === id)?.nombre || `ID: ${id}`;
-    const getVisitaHallazgos = (visitaId) => hallazgos.filter(h => h.visita === visitaId);
+    const _getVisitaHallazgos = (visitaId) => hallazgos.filter(h => h.visita === visitaId);
     const getNivelInfo = (nivel) => NIVEL_RIESGO.find(n => n.value === nivel) || NIVEL_RIESGO[0];
 
     if (loading) return (
@@ -171,7 +171,7 @@ export default function Interventoria() {
     const inputStyle = { width: '100%', padding: '0.6rem 0.75rem', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: '0.85rem', outline: 'none', boxSizing: 'border-box', background: '#fff' };
     const label = { fontSize: '0.75rem', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.03em', marginBottom: '0.3rem', display: 'block' };
     const btnPrimary = { padding: '0.5rem 1.25rem', background: '#667eea', color: '#fff', border: 'none', borderRadius: 8, fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.4rem' };
-    const btnDanger = { ...btnPrimary, background: '#ef4444' };
+    const _btnDanger = { ...btnPrimary, background: '#ef4444' };
     const btnOutline = { padding: '0.4rem 0.8rem', background: 'transparent', color: '#64748b', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: '0.75rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem' };
 
     const renderForm = () => {
@@ -277,7 +277,7 @@ export default function Interventoria() {
         );
     };
 
-    const renderRow = (item, idx) => {
+    const renderRow = (item, _idx) => {
         if (activeTab === 'contratos') {
             const vCount = visitas.filter(v => v.contrato === item.id).length;
             return (

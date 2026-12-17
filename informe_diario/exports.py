@@ -1,9 +1,12 @@
 """PDF & Excel exports replicating the original Informe Diario layout."""
 import os
 from io import BytesIO
+from urllib.request import urlopen
 
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+from openpyxl.drawing.image import Image as XLImage
+from openpyxl.utils import get_column_letter
 
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib import colors
@@ -15,7 +18,7 @@ from reportlab.platypus import (
 
 
 # --------------------------------------------------------------------------
-# Excel export
+# Excel helpers
 # --------------------------------------------------------------------------
 
 def _write_cell(ws, row, col, value, font=None, fill=None, alignment=None, border=None, number_format=None):
@@ -34,249 +37,341 @@ def _merge_and_write(ws, row, col_start, col_end, value, font=None, fill=None, a
     return _write_cell(ws, row, col_start, value, font, fill, alignment, border)
 
 
+def _merge_block(ws, row_start, col_start, row_end, col_end, value, font=None, fill=None, alignment=None, border=None):
+    """Style a whole block before merging it (needed to keep borders/fills)."""
+    for r in range(row_start, row_end + 1):
+        _fill_range(ws, r, col_start, col_end, font=font, fill=fill,
+                    alignment=alignment, border=border)
+    ws.merge_cells(start_row=row_start, start_column=col_start,
+                   end_row=row_end, end_column=col_end)
+    return _write_cell(ws, row_start, col_start, value, font, fill, alignment, border)
+
+
 def _fill_range(ws, row, col_start, col_end, font=None, fill=None, alignment=None, border=None):
     """Pre-fill a range of cells with styles BEFORE merging."""
     for c in range(col_start, col_end + 1):
         _write_cell(ws, row, c, '', font=font, fill=fill, alignment=alignment, border=border)
 
 
+def _est_height(text, chars_per_line, base=15, line_height=13, cap=180):
+    """Excel does not auto-fit merged rows, so estimate their height."""
+    lines = 0
+    for part in str(text or '').split('\n'):
+        lines += max(1, (len(part) + chars_per_line - 1) // chars_per_line)
+    return max(base, min(cap, lines * line_height + 2))
+
+
+def _set_height(ws, row, height):
+    ws.row_dimensions[row].height = height
+
+
+def _firma_bytes(empleado, role):
+    """Read the signature uploaded in RRHH, falling back to the role image."""
+    firma = getattr(empleado, 'firma', None) if empleado else None
+    if firma:
+        try:
+            path = firma.path
+            if path and os.path.isfile(path):
+                with open(path, 'rb') as fh:
+                    return fh.read()
+        except Exception:
+            pass
+        try:
+            url = firma.url
+            if url and url.startswith('http'):
+                with urlopen(url, timeout=10) as resp:
+                    return resp.read()
+        except Exception:
+            pass
+    fallback = os.path.join(os.path.dirname(__file__), 'static', 'informe_diario',
+                            'firmas', f'{role}.png')
+    if os.path.isfile(fallback):
+        with open(fallback, 'rb') as fh:
+            return fh.read()
+    return None
+
+
+def _firma_image(data, height=34, max_width=170):
+    if not data:
+        return None
+    try:
+        from PIL import Image as PILImage
+        with PILImage.open(BytesIO(data)) as source:
+            ratio = source.width / source.height
+        image = XLImage(BytesIO(data))
+        image.height = height
+        image.width = round(height * ratio)
+        if image.width > max_width:
+            image.width = max_width
+            image.height = round(max_width / ratio)
+        return image
+    except Exception:
+        return None
+
+
+# --------------------------------------------------------------------------
+# Excel export — the same sections/order as the PDF report
+# --------------------------------------------------------------------------
+
 def generar_excel(informe) -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = 'INFORME DIARIO'
     ws.sheet_properties.tabColor = '1E3A8A'
+    ws.sheet_view.showGridLines = False
 
     NAVY = '1E3A8A'
     LIGHT_BLUE = 'DBEAFE'
     VERY_LIGHT = 'F8FAFC'
+    PALE = 'F1F5F9'
     WHITE = 'FFFFFF'
     BORDER_COLOR = 'CBD5E1'
     MUTED_TEXT = '64748B'
+    RAIN_BLUE = '3B82F6'
 
     title_font = Font(bold=True, size=14, color=NAVY, name='Calibri')
     subtitle_font = Font(size=9, color=MUTED_TEXT, name='Calibri')
-    label_font = Font(bold=True, size=10, color='475569', name='Calibri')
+    label_font = Font(bold=True, size=8, color='475569', name='Calibri')
     value_font = Font(bold=True, size=10, color='1E293B', name='Calibri')
-    section_font = Font(bold=True, size=10, color=WHITE, name='Calibri')
-    body_font = Font(size=10, color='1E293B', name='Calibri')
-    body_bold = Font(bold=True, size=10, color='1E293B', name='Calibri')
-    total_font = Font(bold=True, size=10, color=NAVY, name='Calibri')
-    signature_label = Font(bold=True, size=9, color='475569', name='Calibri')
-    signature_name = Font(bold=True, size=10, color='1E293B', name='Calibri')
-    signature_cargo = Font(size=9, color=MUTED_TEXT, name='Calibri')
+    section_font = Font(bold=True, size=9, color=WHITE, name='Calibri')
+    subhead_font = Font(bold=True, size=10, color=NAVY, name='Calibri')
+    body_font = Font(size=9, color='1E293B', name='Calibri')
+    body_bold = Font(bold=True, size=9, color='1E293B', name='Calibri')
+    muted_font = Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri')
+    total_font = Font(bold=True, size=9, color=NAVY, name='Calibri')
+    signature_label = Font(bold=True, size=8, color='475569', name='Calibri')
+    signature_name = Font(bold=True, size=9, color='1E293B', name='Calibri')
+    signature_cargo = Font(size=8, color=MUTED_TEXT, name='Calibri')
 
     navy_fill = PatternFill('solid', fgColor=NAVY)
     light_blue_fill = PatternFill('solid', fgColor=LIGHT_BLUE)
     light_fill = PatternFill('solid', fgColor=VERY_LIGHT)
+    pale_fill = PatternFill('solid', fgColor=PALE)
     white_fill = PatternFill('solid', fgColor=WHITE)
+    rain_fill = PatternFill('solid', fgColor=RAIN_BLUE)
 
-    thin_side = Side(border_style='thin', color=BORDER_COLOR)
-    cell_border = Border(left=thin_side, right=thin_side, top=thin_side, bottom=thin_side)
-    no_border = Border()
+    thin = Side(border_style='thin', color=BORDER_COLOR)
+    cell_border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    underline = Border(bottom=Side(style='medium', color=NAVY))
 
     center_wrap = Alignment(horizontal='center', vertical='center', wrap_text=True)
     left_wrap = Alignment(horizontal='left', vertical='center', wrap_text=True)
+    top_wrap = Alignment(horizontal='left', vertical='top', wrap_text=True)
     center_mid = Alignment(horizontal='center', vertical='center')
 
-    col_widths = {
-        'A': 4.5, 'B': 32, 'C': 12, 'D': 14, 'E': 14,
-        'F': 4.5, 'G': 12, 'H': 14, 'I': 14, 'J': 4,
-    }
-    for letter, width in col_widths.items():
-        ws.column_dimensions[letter].width = width
+    # A:B = labels, C:Z = the 24 hourly slots. Every section uses this grid.
+    N = 26
+    for c in range(1, N + 1):
+        ws.column_dimensions[get_column_letter(c)].width = 12 if c == 1 else (4 if c == 2 else 5.2)
+
+    info_groups = [(1, 2), (3, 12), (13, 16), (17, N)]
+    resource_groups = [(1, 12), (13, 14), (15, 18), (19, N)]
+    resource_chars = [68, 10, 21, 42]
+
+    def group(ws_row, groups, values, fonts=None, aligns=None, fills=None, heights=None):
+        for i, (c1, c2) in enumerate(groups):
+            _fill_range(ws, ws_row, c1, c2,
+                        font=(fonts[i] if fonts else body_font),
+                        fill=(fills[i] if fills else None),
+                        alignment=(aligns[i] if aligns else left_wrap),
+                        border=cell_border)
+            _merge_and_write(ws, ws_row, c1, c2, values[i],
+                             font=(fonts[i] if fonts else body_font),
+                             fill=(fills[i] if fills else None),
+                             alignment=(aligns[i] if aligns else left_wrap),
+                             border=cell_border)
+        if heights:
+            _set_height(ws, ws_row, max(heights))
+
+    def subhead(ws_row, text):
+        _fill_range(ws, ws_row, 1, N, font=subhead_font, border=underline)
+        _merge_and_write(ws, ws_row, 1, N, text, subhead_font, border=underline)
+        _set_height(ws, ws_row, 19)
+
+    def section_bar(ws_row, text):
+        _fill_range(ws, ws_row, 1, N, section_font, navy_fill, left_wrap, cell_border)
+        _merge_and_write(ws, ws_row, 1, N, text,
+                         section_font, navy_fill, left_wrap, cell_border)
+        _set_height(ws, ws_row, 19)
+
+    def spacer(ws_row, height=7):
+        _set_height(ws, ws_row, height)
 
     row = 1
 
-    # ═══════════════════════════════════════════════════════════════════════
-    # HEADER
-    # ═══════════════════════════════════════════════════════════════════════
-    _merge_and_write(ws, row, 1, 9, 'LIBRO DIARIO DE OBRA — INTERVENTORÍA', title_font, alignment=center_wrap)
-    row += 1
+    # ── Header: logo + title + status badge ──────────────────────────────────
+    logo_path = os.path.join(os.path.dirname(__file__), 'static', 'informe_diario', 'logo.png')
+    if os.path.isfile(logo_path):
+        try:
+            from PIL import Image as PILImage
+            logo = XLImage(logo_path)
+            with PILImage.open(logo_path) as source:
+                ratio = source.width / source.height
+            logo.height = 54
+            logo.width = round(54 * ratio)
+            ws.add_image(logo, 'A1')
+        except Exception:
+            pass
+
+    badge_font = Font(bold=True, size=9, color=WHITE, name='Calibri')
+    status = informe.get_status_display() if hasattr(informe, 'get_status_display') else (informe.status or 'BORRADOR')
+    _merge_block(ws, 1, 4, 3, 22, 'LIBRO DIARIO DE OBRA — INTERVENTORÍA',
+                 title_font, white_fill, center_wrap)
+    _merge_block(ws, 1, 23, 3, N, str(status).upper(), badge_font, navy_fill, center_wrap)
+    for r in range(1, 4):
+        _set_height(ws, r, 18)
 
     cod = informe.codigo_formato or 'F-141-IN'
-    _merge_and_write(ws, row, 1, 9,
+    _merge_and_write(ws, 4, 4, N,
                      f'Código: {cod}  |  Emisión: 27/08/2009  |  Mod: 00  |  Versión: 1',
-                     subtitle_font, alignment=center_wrap)
-    row += 2
+                     subtitle_font, white_fill, center_wrap)
+    _set_height(ws, 4, 15)
+    spacer(5)
+    row = 6
 
-    # ═══════════════════════════════════════════════════════════════════════
-    # INFO TABLE
-    # ═══════════════════════════════════════════════════════════════════════
+    # ── Info table (same fields/order as PDF) ────────────────────────────────
     proyecto_nombre = informe.proyecto.nombre if informe.proyecto else '—'
-    cliente_nombre = informe.proyecto.cliente.nombre if informe.proyecto and informe.proyecto.cliente else '—'
+    cliente_nombre = (informe.proyecto.cliente.nombre
+                      if informe.proyecto and informe.proyecto.cliente else '—')
     fecha_str = informe.fecha.strftime('%d/%m/%Y') if informe.fecha else '—'
     dia_semana = informe.dia_semana or '—'
-    status = informe.get_status_display() if hasattr(informe, 'get_status_display') else (informe.status or '—')
     topografia = 'Sí' if informe.comision_topografia else 'No'
 
-    # Row 1: OBRA
-    info_start = row
-    _write_cell(ws, row, 1, 'OBRA:', label_font, light_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 2, 9, proyecto_nombre, value_font, white_fill, left_wrap, cell_border)
+    _fill_range(ws, row, 1, 2, label_font, pale_fill, left_wrap, cell_border)
+    _merge_and_write(ws, row, 1, 2, 'OBRA', label_font, pale_fill, left_wrap, cell_border)
+    _fill_range(ws, row, 3, N, value_font, white_fill, left_wrap, cell_border)
+    _merge_and_write(ws, row, 3, N, proyecto_nombre, value_font, white_fill, left_wrap, cell_border)
+    _set_height(ws, row, 22)
     row += 1
 
-    # Row 2: CLIENTE | FECHA | ESTADO
-    _write_cell(ws, row, 1, 'CLIENTE:', label_font, light_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 2, 3, cliente_nombre, value_font, white_fill, left_wrap, cell_border)
-    _write_cell(ws, row, 4, 'FECHA:', label_font, light_fill, center_wrap, cell_border)
-    _write_cell(ws, row, 5, fecha_str, value_font, white_fill, center_wrap, cell_border)
-    _write_cell(ws, row, 6, 'ESTADO:', label_font, light_fill, center_wrap, cell_border)
-    _merge_and_write(ws, row, 7, 9, status, value_font, white_fill, center_wrap, cell_border)
+    for values in (
+        ['CLIENTE', cliente_nombre, 'FECHA', fecha_str],
+        ['DÍA', dia_semana, 'COMISIÓN TOPOGRAFÍA', topografia],
+    ):
+        group(row, info_groups, values,
+              fonts=[label_font, value_font, label_font, value_font],
+              fills=[pale_fill, white_fill, pale_fill, white_fill],
+              aligns=[left_wrap, left_wrap, center_wrap, center_wrap],
+              heights=[22])
+        row += 1
+    spacer(row)
     row += 1
 
-    # Row 3: DÍA | COM. TOPOGRAFÍA
-    _write_cell(ws, row, 1, 'DÍA:', label_font, light_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 2, 3, dia_semana, value_font, white_fill, left_wrap, cell_border)
-    _write_cell(ws, row, 4, 'COM. TOPOGRAFÍA:', label_font, light_fill, center_wrap, cell_border)
-    _merge_and_write(ws, row, 5, 6, topografia, value_font, white_fill, center_wrap, cell_border)
-    for c in range(7, 10):
-        _write_cell(ws, row, c, '', border=cell_border)
-    row += 2
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # RAIN REPORT
-    # ═══════════════════════════════════════════════════════════════════════
-    _merge_and_write(ws, row, 1, 9, 'REPORTE DE LLUVIA',
-                     Font(bold=True, size=10, color=NAVY, name='Calibri'), alignment=left_wrap)
+    # ── Rain report ──────────────────────────────────────────────────────────
+    subhead(row, 'REPORTE DE LLUVIA')
     row += 1
 
     horas_lluvia = {r.hora: r.con_lluvia for r in informe.reportes_lluvia.all()}
+    hour_font = Font(bold=True, size=8, color='475569', name='Calibri')
+    _fill_range(ws, row, 1, 2, hour_font, pale_fill, center_wrap, cell_border)
+    _merge_and_write(ws, row, 1, 2, 'Hora', hour_font, pale_fill, center_wrap, cell_border)
+    for h in range(24):
+        _write_cell(ws, row, h + 3, h, hour_font, pale_fill, center_wrap, cell_border)
+    _set_height(ws, row, 17)
+    row += 1
+
+    _fill_range(ws, row, 1, 2, hour_font, pale_fill, center_wrap, cell_border)
+    _merge_and_write(ws, row, 1, 2, 'Lluvia', hour_font, pale_fill, center_wrap, cell_border)
+    for h in range(24):
+        has_rain = bool(horas_lluvia.get(h))
+        _write_cell(ws, row, h + 3,
+                    '///' if has_rain else '---',
+                    Font(bold=True, size=8, color=WHITE if has_rain else '94A3B8', name='Calibri'),
+                    rain_fill if has_rain else light_fill, center_wrap, cell_border)
+    _set_height(ws, row, 17)
+    row += 1
+
     rain_count = sum(1 for h in range(24) if horas_lluvia.get(h))
-
-    # Header row
-    rain_font = Font(bold=True, size=8, color=WHITE, name='Calibri')
-    _write_cell(ws, row, 1, 'Hora', rain_font, navy_fill, center_mid, cell_border)
-    for h in range(24):
-        _write_cell(ws, row, h + 2, h, rain_font, navy_fill, center_mid, cell_border)
+    _merge_and_write(ws, row, 1, N, f'Horas con lluvia: {rain_count} de 24',
+                     subtitle_font, white_fill, left_wrap)
+    _set_height(ws, row, 15)
+    spacer(row)
     row += 1
 
-    # Data row
-    _write_cell(ws, row, 1, 'Lluvia', rain_font, navy_fill, center_mid, cell_border)
-    for h in range(24):
-        c = h + 2
-        has_rain = horas_lluvia.get(h, False)
-        fill = PatternFill('solid', fgColor='3B82F6') if has_rain else light_fill
-        text_color = WHITE if has_rain else '94A3B8'
-        _write_cell(ws, row, c, '///' if has_rain else '---',
-                    Font(size=8, bold=True, color=text_color, name='Calibri'),
-                    fill, center_mid, cell_border)
-    row += 1
-
-    _merge_and_write(ws, row, 1, 9, f'Horas con lluvia: {rain_count} de 24',
-                     Font(size=9, color=MUTED_TEXT, name='Calibri'), alignment=left_wrap)
-    row += 2
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # TERRAIN STATUS
-    # ═══════════════════════════════════════════════════════════════════════
+    # ── Terrain status ───────────────────────────────────────────────────────
     inicio = informe.estado_terreno_inicio or '—'
     final = informe.estado_terreno_final or '—'
+    group(row, info_groups,
+          ['ESTADO TERRENO INICIO', inicio, 'ESTADO TERRENO FINAL', final],
+          fonts=[label_font, body_font, label_font, body_font],
+          aligns=[top_wrap, top_wrap, top_wrap, top_wrap],
+          heights=[_est_height(inicio, 50), _est_height(final, 50)])
+    row += 1
+    spacer(row)
+    row += 1
 
-    _write_cell(ws, row, 1, 'Estado Terreno Inicio:', body_bold, alignment=left_wrap)
-    _merge_and_write(ws, row, 2, 4, inicio, body_font, alignment=left_wrap)
-    _write_cell(ws, row, 5, '', border=no_border)
-    _write_cell(ws, row, 6, 'Estado Terreno Final:', body_bold, alignment=left_wrap)
-    _merge_and_write(ws, row, 7, 9, final, body_font, alignment=left_wrap)
-    row += 2
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # MAQUINARIA
-    # ═══════════════════════════════════════════════════════════════════════
+    # ── Resources: maquinaria / personal ─────────────────────────────────────
     detalles = list(informe.detalles.select_related('recurso__categoria'))
-    maquinaria = [d for d in detalles if not d.recurso.categoria.nombre.upper().startswith('PERSONAL')]
-    personal = [d for d in detalles if d.recurso.categoria.nombre.upper().startswith('PERSONAL')]
+    maquinaria = [d for d in detalles
+                  if not d.recurso.categoria.nombre.upper().startswith('PERSONAL')]
+    personal = [d for d in detalles
+                if d.recurso.categoria.nombre.upper().startswith('PERSONAL')]
     maquinaria += list(informe.maquinaria_libre.all().order_by('orden'))
     personal += list(informe.personal_libre.all().order_by('orden'))
 
-    _fill_range(ws, row, 1, 9, section_font, navy_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 1, 9, 'MAQUINARIA — EQUIPOS — HERRAMIENTAS DE PODER Y VEHÍCULOS',
-                     section_font, navy_fill, left_wrap, cell_border)
-    row += 1
+    def resource_rows(items):
+        result = []
+        for item in items:
+            nombre = item.recurso.nombre if hasattr(item, 'recurso') else (item.descripcion or '—')
+            cantidad = float(item.cantidad) if item.cantidad else 0
+            result.append((nombre, cantidad,
+                           getattr(item, 'empresa', '') or '—',
+                           getattr(item, 'notas', '') or '—'))
+        return result
 
-    _write_cell(ws, row, 1, 'DESCRIPCIÓN', section_font, navy_fill, left_wrap, cell_border)
-    _write_cell(ws, row, 2, 'CANT.', section_font, navy_fill, center_mid, cell_border)
-    _write_cell(ws, row, 3, 'EMPRESA', section_font, navy_fill, center_mid, cell_border)
-    _fill_range(ws, row, 4, 9, section_font, navy_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 4, 9, 'NOTAS', section_font, navy_fill, left_wrap, cell_border)
-    row += 1
+    def resource_table(ws_row, title, headers, items, empty_text, total_label):
+        section_bar(ws_row, title)
+        ws_row += 1
+        for i, (c1, c2) in enumerate(resource_groups):
+            _fill_range(ws, ws_row, c1, c2, section_font, navy_fill,
+                        center_mid if i == 1 else left_wrap, cell_border)
+            _merge_and_write(ws, ws_row, c1, c2, headers[i], section_font, navy_fill,
+                             center_mid if i == 1 else left_wrap, cell_border)
+        ws_row += 1
 
-    total_maq = 0
-    for i, item in enumerate(maquinaria):
-        fill = light_fill if i % 2 == 1 else white_fill
-        nombre = item.recurso.nombre if hasattr(item, 'recurso') else item.descripcion
-        cant = float(item.cantidad) if item.cantidad else 0
-        total_maq += cant
-        empresa = getattr(item, 'empresa', '') or '—'
-        notas = getattr(item, 'notas', '') or '—'
+        total = 0
+        if not items:
+            _fill_range(ws, ws_row, 1, N, muted_font, white_fill, center_wrap, cell_border)
+            _merge_and_write(ws, ws_row, 1, N, empty_text, muted_font, white_fill,
+                             center_wrap, cell_border)
+            _set_height(ws, ws_row, 19)
+            ws_row += 1
+        for i, values in enumerate(items):
+            fill = light_fill if i % 2 else white_fill
+            group(ws_row, resource_groups, values,
+                  fonts=[body_font, body_bold, body_font, muted_font],
+                  fills=[fill] * 4,
+                  aligns=[top_wrap, center_mid, top_wrap, top_wrap],
+                  heights=[_est_height(values[0], resource_chars[0]),
+                           _est_height(values[3], resource_chars[3])])
+            total += values[1]
+            ws_row += 1
 
-        _write_cell(ws, row, 1, nombre, body_font, fill, left_wrap, cell_border)
-        _write_cell(ws, row, 2, cant, body_bold, fill, center_mid, cell_border)
-        _write_cell(ws, row, 3, empresa, body_font, fill, left_wrap, cell_border)
-        _fill_range(ws, row, 4, 9, Font(size=9, color=MUTED_TEXT, name='Calibri'), fill, left_wrap, cell_border)
-        _merge_and_write(ws, row, 4, 9, notas, Font(size=9, color=MUTED_TEXT, name='Calibri'), fill, left_wrap, cell_border)
-        row += 1
+        _fill_range(ws, ws_row, 1, 18, total_font, light_blue_fill, left_wrap, cell_border)
+        _merge_and_write(ws, ws_row, 1, 18, total_label, total_font,
+                         light_blue_fill, left_wrap, cell_border)
+        _fill_range(ws, ws_row, 19, N, total_font, light_blue_fill, center_mid, cell_border)
+        _merge_and_write(ws, ws_row, 19, N, total,
+                         Font(bold=True, size=11, color=NAVY, name='Calibri'),
+                         light_blue_fill, center_mid, cell_border)
+        _set_height(ws, ws_row, 20)
+        return ws_row + 2
 
-    if not maquinaria:
-        _fill_range(ws, row, 1, 9, Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri'), alignment=center_wrap, border=cell_border)
-        _merge_and_write(ws, row, 1, 9, 'Sin maquinaria registrada',
-                         Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri'), alignment=center_wrap, border=cell_border)
-        row += 1
+    row = resource_table(
+        row,
+        'MAQUINARIA — EQUIPOS — HERRAMIENTAS DE PODER Y VEHÍCULOS',
+        ['DESCRIPCIÓN', 'CANT.', 'EMPRESA', 'NOTAS'],
+        resource_rows(maquinaria), 'Sin maquinaria registrada', 'TOTAL MAQUINARIA',
+    )
+    row = resource_table(
+        row,
+        'PERSONAL DE OBRA',
+        ['CARGO / DESCRIPCIÓN', 'CANT.', 'EMPRESA', 'NOTAS'],
+        resource_rows(personal), 'Sin personal registrado', 'TOTAL PERSONAL',
+    )
 
-    _fill_range(ws, row, 1, 3, border=cell_border)
-    _merge_and_write(ws, row, 1, 3, 'TOTAL MAQUINARIA', total_font, light_blue_fill, left_wrap, cell_border)
-    _fill_range(ws, row, 4, 9, border=cell_border)
-    _merge_and_write(ws, row, 4, 9, total_maq, Font(bold=True, size=11, color=NAVY, name='Calibri'),
-                     light_blue_fill, center_mid, cell_border)
-    row += 2
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # PERSONAL
-    # ═══════════════════════════════════════════════════════════════════════
-    _fill_range(ws, row, 1, 9, section_font, navy_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 1, 9, 'PERSONAL DE OBRA', section_font, navy_fill, left_wrap, cell_border)
-    row += 1
-
-    _write_cell(ws, row, 1, 'CARGO / DESCRIPCIÓN', section_font, navy_fill, left_wrap, cell_border)
-    _write_cell(ws, row, 2, 'CANT.', section_font, navy_fill, center_mid, cell_border)
-    _write_cell(ws, row, 3, 'EMPRESA', section_font, navy_fill, center_mid, cell_border)
-    _fill_range(ws, row, 4, 9, section_font, navy_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 4, 9, 'NOTAS', section_font, navy_fill, left_wrap, cell_border)
-    row += 1
-
-    total_per = 0
-    for i, item in enumerate(personal):
-        fill = light_fill if i % 2 == 1 else white_fill
-        nombre = item.recurso.nombre if hasattr(item, 'recurso') else item.descripcion
-        cant = float(item.cantidad) if item.cantidad else 0
-        total_per += cant
-        empresa = getattr(item, 'empresa', '') or '—'
-        notas = getattr(item, 'notas', '') or '—'
-
-        _write_cell(ws, row, 1, nombre, body_font, fill, left_wrap, cell_border)
-        _write_cell(ws, row, 2, cant, body_bold, fill, center_mid, cell_border)
-        _write_cell(ws, row, 3, empresa, body_font, fill, left_wrap, cell_border)
-        _fill_range(ws, row, 4, 9, Font(size=9, color=MUTED_TEXT, name='Calibri'), fill, left_wrap, cell_border)
-        _merge_and_write(ws, row, 4, 9, notas, Font(size=9, color=MUTED_TEXT, name='Calibri'), fill, left_wrap, cell_border)
-        row += 1
-
-    if not personal:
-        _fill_range(ws, row, 1, 9, Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri'), alignment=center_wrap, border=cell_border)
-        _merge_and_write(ws, row, 1, 9, 'Sin personal registrado',
-                         Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri'), alignment=center_wrap, border=cell_border)
-        row += 1
-
-    _fill_range(ws, row, 1, 3, border=cell_border)
-    _merge_and_write(ws, row, 1, 3, 'TOTAL PERSONAL', total_font, light_blue_fill, left_wrap, cell_border)
-    _fill_range(ws, row, 4, 9, border=cell_border)
-    _merge_and_write(ws, row, 4, 9, total_per, Font(bold=True, size=11, color=NAVY, name='Calibri'),
-                     light_blue_fill, center_mid, cell_border)
-    row += 2
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # ACTIVIDADES
-    # ═══════════════════════════════════════════════════════════════════════
-    _fill_range(ws, row, 1, 9, section_font, navy_fill, left_wrap, cell_border)
-    _merge_and_write(ws, row, 1, 9, 'ACTIVIDADES DEL DÍA', section_font, navy_fill, left_wrap, cell_border)
+    # ── Activities ───────────────────────────────────────────────────────────
+    section_bar(row, 'ACTIVIDADES DEL DÍA')
     row += 1
 
     cats = {}
@@ -284,186 +379,159 @@ def generar_excel(informe) -> bytes:
         cats.setdefault(act.categoria.nombre, []).append(act.descripcion)
 
     if not cats:
-        _fill_range(ws, row, 1, 9, Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri'), alignment=center_wrap, border=cell_border)
-        _merge_and_write(ws, row, 1, 9, 'Sin actividades registradas',
-                         Font(size=9, color=MUTED_TEXT, italic=True, name='Calibri'), alignment=center_wrap, border=cell_border)
+        _fill_range(ws, row, 1, N, muted_font, white_fill, center_wrap, cell_border)
+        _merge_and_write(ws, row, 1, N, 'Sin actividades registradas',
+                         muted_font, white_fill, center_wrap, cell_border)
         row += 1
     else:
+        cat_font = Font(bold=True, size=9, color='475569', name='Calibri')
+        cat_border = Border(left=Side(style='medium', color=NAVY),
+                            right=thin, top=thin, bottom=thin)
         for cat_nombre, items in cats.items():
-            _write_cell(ws, row, 1, '', fill=PatternFill('solid', fgColor=NAVY), border=cell_border)
-            _fill_range(ws, row, 2, 9, Font(bold=True, size=10, color='475569', name='Calibri'), light_fill, left_wrap, cell_border)
-            _merge_and_write(ws, row, 2, 9, cat_nombre,
-                             Font(bold=True, size=10, color='475569', name='Calibri'), light_fill, left_wrap, cell_border)
+            _fill_range(ws, row, 1, N, cat_font, pale_fill, left_wrap, cat_border)
+            _merge_and_write(ws, row, 1, N, cat_nombre, cat_font, pale_fill,
+                             left_wrap, cat_border)
+            _set_height(ws, row, 18)
             row += 1
-
             for idx, item in enumerate(items, 1):
-                _merge_and_write(ws, row, 1, 9, f'{idx}. {item}', body_font, alignment=left_wrap)
+                text = f'• {item}'
+                _fill_range(ws, row, 1, N, body_font, white_fill, top_wrap, cell_border)
+                _merge_and_write(ws, row, 1, N, text, body_font, white_fill,
+                                 top_wrap, cell_border)
+                _set_height(ws, row, _est_height(text, 135))
                 row += 1
-            row += 1
-
+    spacer(row)
     row += 1
 
-    # ═══════════════════════════════════════════════════════════════════════
-    # OBSERVACIONES
-    # ═══════════════════════════════════════════════════════════════════════
-    _merge_and_write(ws, row, 1, 9, 'OBSERVACIONES GENERALES',
-                     Font(bold=True, size=10, color=NAVY, name='Calibri'), alignment=left_wrap)
+    # ── Observaciones ────────────────────────────────────────────────────────
+    subhead(row, 'OBSERVACIONES GENERALES')
     row += 1
-
     obs = informe.observaciones_generales or 'Sin observaciones'
     obs_border = Border(left=Side(style='thin', color=NAVY),
-                        right=Side(style='thin', color=BORDER_COLOR),
-                        top=Side(style='thin', color=BORDER_COLOR),
-                        bottom=Side(style='thin', color=BORDER_COLOR))
-    obs_border_rest = Border(left=Side(style='thin', color=BORDER_COLOR),
-                             right=Side(style='thin', color=BORDER_COLOR),
-                             top=Side(style='thin', color=BORDER_COLOR),
-                             bottom=Side(style='thin', color=BORDER_COLOR))
-    _fill_range(ws, row, 1, 9, Font(size=10, color='1E293B', name='Calibri'),
-                PatternFill('solid', fgColor='FAFBFC'), left_wrap, obs_border_rest)
-    _merge_and_write(ws, row, 1, 9, obs, Font(size=10, color='1E293B', name='Calibri'),
-                     PatternFill('solid', fgColor='FAFBFC'), left_wrap, obs_border)
-    ws.row_dimensions[row].height = max(30, min(120, len(obs or '') // 2))
+                        right=thin, top=thin, bottom=thin)
+    _fill_range(ws, row, 1, N, body_font, light_fill, top_wrap, cell_border)
+    _merge_and_write(ws, row, 1, N, obs, body_font, light_fill, top_wrap, obs_border)
+    _set_height(ws, row, _est_height(obs, 135, base=30))
     row += 2
 
-    # ═══════════════════════════════════════════════════════════════════════
-    # ITEMS DE OBRA
-    # ═══════════════════════════════════════════════════════════════════════
+    # ── Ítems de obra (mismo estilo de tabla que el PDF) ─────────────────────
     items_obra = list(informe.items_obra.all().order_by('orden'))
     if items_obra:
-        _fill_range(ws, row, 1, 9, section_font, navy_fill, left_wrap, cell_border)
-        _merge_and_write(ws, row, 1, 9, 'ÍTEMS DE OBRA', section_font, navy_fill, left_wrap, cell_border)
+        section_bar(row, 'ÍTEMS DE OBRA')
         row += 1
-
-        _write_cell(ws, row, 1, 'ITEM', section_font, navy_fill, center_mid, cell_border)
-        _fill_range(ws, row, 2, 5, section_font, navy_fill, left_wrap, cell_border)
-        _merge_and_write(ws, row, 2, 5, 'DESCRIPCIÓN', section_font, navy_fill, left_wrap, cell_border)
-        _fill_range(ws, row, 6, 8, section_font, navy_fill, center_mid, cell_border)
-        _merge_and_write(ws, row, 6, 8, 'EMPRESA', section_font, navy_fill, center_mid, cell_border)
-        _write_cell(ws, row, 9, 'CANT.', section_font, navy_fill, center_mid, cell_border)
+        item_groups = [(1, 2), (3, 12), (13, 18), (19, N)]
+        for i, (c1, c2) in enumerate(item_groups):
+            _fill_range(ws, row, c1, c2, section_font, navy_fill,
+                        center_mid if i in (0, 3) else left_wrap, cell_border)
+            _merge_and_write(ws, row, c1, c2,
+                             ['ÍTEM', 'DESCRIPCIÓN', 'EMPRESA', 'CANT.'][i],
+                             section_font, navy_fill,
+                             center_mid if i in (0, 3) else left_wrap, cell_border)
         row += 1
-
         for i, it in enumerate(items_obra):
-            fill = light_fill if i % 2 == 1 else white_fill
-            _write_cell(ws, row, 1, it.item or '—', body_bold, fill, center_mid, cell_border)
-            _fill_range(ws, row, 2, 5, body_font, fill, left_wrap, cell_border)
-            _merge_and_write(ws, row, 2, 5, it.descripcion or '—', body_font, fill, left_wrap, cell_border)
-            _fill_range(ws, row, 6, 8, body_font, fill, left_wrap, cell_border)
-            _merge_and_write(ws, row, 6, 8, it.empresa or '—', body_font, fill, left_wrap, cell_border)
-            _write_cell(ws, row, 9, float(it.cantidad) if it.cantidad else 0, body_bold, fill, center_mid, cell_border)
+            values = [it.item or '—', it.descripcion or '—', it.empresa or '—',
+                      float(it.cantidad) if it.cantidad else 0]
+            group(row, item_groups, values,
+                  fonts=[body_bold, body_font, body_font, body_bold],
+                  fills=[light_fill if i % 2 else white_fill] * 4,
+                  aligns=[center_mid, top_wrap, top_wrap, center_mid],
+                  heights=[_est_height(values[1], 52)])
             row += 1
-
+        spacer(row)
         row += 1
 
-    # ═══════════════════════════════════════════════════════════════════════
-    # FIRMAS
-    # ═══════════════════════════════════════════════════════════════════════
-    row += 1
-    for c in range(1, 11):
+    # ── Anexos fotográficos ──────────────────────────────────────────────────
+    anexos = list(informe.anexos.all())
+    if anexos:
+        section_bar(row, 'ANEXOS FOTOGRÁFICOS')
+        row += 1
+        anexo_groups = [(1, 2), (3, 6), (7, 18), (19, N)]
+        for i, (c1, c2) in enumerate(anexo_groups):
+            _fill_range(ws, row, c1, c2, section_font, navy_fill,
+                        center_mid if i == 0 else left_wrap, cell_border)
+            _merge_and_write(ws, row, c1, c2,
+                             ['N°', 'SECCIÓN', 'DESCRIPCIÓN', 'IMAGEN'][i],
+                             section_font, navy_fill,
+                             center_mid if i == 0 else left_wrap, cell_border)
+        row += 1
+        link_font = Font(size=9, color='0563C1', underline='single', name='Calibri')
+        for i, anexo in enumerate(sorted(anexos, key=lambda a: (a.posicion or 0, a.orden or 0))):
+            url = anexo.imagen.url if anexo.imagen else ''
+            if url and url.startswith('/'):
+                url = f'https://{os.getenv("AWS_S3_CUSTOM_DOMAIN")}' + url if os.getenv('AWS_S3_CUSTOM_DOMAIN') else url
+            values = [anexo.posicion or i + 1, anexo.get_seccion_display(),
+                      anexo.descripcion or '—', 'Ver imagen' if url else '—']
+            group(row, anexo_groups, values,
+                  fonts=[body_bold, body_font, body_font, link_font],
+                  fills=[light_fill if i % 2 else white_fill] * 4,
+                  aligns=[center_mid, left_wrap, top_wrap, center_mid],
+                  heights=[_est_height(values[2], 62)])
+            if url and url.startswith('http'):
+                ws.cell(row, 19).hyperlink = url
+            row += 1
+        spacer(row)
+        row += 1
+
+    # ── Firmas ───────────────────────────────────────────────────────────────
+    for c in range(1, N + 1):
         _write_cell(ws, row, c, '', border=Border(top=Side(style='medium', color=NAVY)))
+    spacer(row, 5)
     row += 1
 
-    elaborado_nombre = '____________________'
-    elaborado_cargo = ''
-    revisado_nombre = '____________________'
-    revisado_cargo = ''
-    profesional1_nombre = '____________________'
-    profesional1_cargo = ''
-    profesional2_nombre = '____________________'
-    profesional2_cargo = ''
-
-    if hasattr(informe, 'elaborado_por') and informe.elaborado_por:
-        emp = informe.elaborado_por
+    def person(relation, text_fallback):
+        employee = getattr(informe, relation, None)
+        if not employee:
+            return text_fallback or '____________________', '', employee
         try:
-            nombre = (f"{emp.primer_nombre} {emp.primer_apellido}").strip()
-            elaborado_nombre = nombre or str(emp)
+            name = f"{employee.primer_nombre} {employee.primer_apellido}".strip()
+            name = name or str(employee)
         except Exception:
-            elaborado_nombre = str(emp) or '____________________'
-        try:
-            elaborado_cargo = str(emp.cargo) if hasattr(emp, 'cargo') and emp.cargo else ''
-        except Exception:
-            elaborado_cargo = ''
+            name = str(employee)
+        cargo = ''
+        if hasattr(employee, 'cargo') and employee.cargo:
+            cargo = getattr(employee.cargo, 'nombre', None) or str(employee.cargo)
+        return name or '____________________', cargo or '', employee
 
-    if hasattr(informe, 'revisado_por') and informe.revisado_por:
-        emp = informe.revisado_por
-        try:
-            nombre = (f"{emp.primer_nombre} {emp.primer_apellido}").strip()
-            revisado_nombre = nombre or str(emp)
-        except Exception:
-            revisado_nombre = str(emp) or '____________________'
-        try:
-            revisado_cargo = str(emp.cargo) if hasattr(emp, 'cargo') and emp.cargo else ''
-        except Exception:
-            revisado_cargo = ''
+    firmas = [
+        ('PROFESIONAL No 1', *person('profesional_1', ''), 'profesional_1'),
+        ('PROFESIONAL No 2', *person('profesional_2', ''), 'profesional_2'),
+        ('ELABORADO POR', *person('elaborado_por', informe.elaborado_por_texto or ''), 'elaborado_por'),
+        ('REVISADO POR', *person('revisado_por', informe.revisado_por_texto or ''), 'revisado_por'),
+        ('APROBADO POR', '____________________', '', None, 'aprobado_por'),
+    ]
+    signature_groups = [(1, 5), (6, 10), (11, 15), (16, 20), (21, N)]
 
-    if hasattr(informe, 'profesional_1') and informe.profesional_1:
-        emp = informe.profesional_1
-        try:
-            nombre = (f"{emp.primer_nombre} {emp.primer_apellido}").strip()
-            profesional1_nombre = nombre or str(emp)
-        except Exception:
-            profesional1_nombre = str(emp) or '____________________'
-        try:
-            profesional1_cargo = str(emp.cargo) if hasattr(emp, 'cargo') and emp.cargo else ''
-        except Exception:
-            profesional1_cargo = ''
+    for values, font, fill, height in (
+        ([f[0] for f in firmas], signature_label, pale_fill, 18),
+        (None, None, white_fill, 42),
+        ([f[1] for f in firmas], signature_name, white_fill, 16),
+        ([f[2] for f in firmas], signature_cargo, white_fill, 16),
+    ):
+        for i, (c1, c2) in enumerate(signature_groups):
+            _fill_range(ws, row, c1, c2, font, fill, center_wrap, cell_border)
+            _merge_and_write(ws, row, c1, c2, values[i] if values else '',
+                             font, fill, center_wrap, cell_border)
+            if values is None:
+                image = _firma_image(_firma_bytes(firmas[i][3], firmas[i][4]))
+                if image:
+                    ws.add_image(image, f'{get_column_letter(c1)}{row}')
+        _set_height(ws, row, height)
+        row += 1
 
-    if hasattr(informe, 'profesional_2') and informe.profesional_2:
-        emp = informe.profesional_2
-        try:
-            nombre = (f"{emp.primer_nombre} {emp.primer_apellido}").strip()
-            profesional2_nombre = nombre or str(emp)
-        except Exception:
-            profesional2_nombre = str(emp) or '____________________'
-        try:
-            profesional2_cargo = str(emp.cargo) if hasattr(emp, 'cargo') and emp.cargo else ''
-        except Exception:
-            profesional2_cargo = ''
-
-    _fill_range(ws, row, 1, 2, fill=light_fill, border=cell_border)
-    _merge_and_write(ws, row, 1, 2, 'PROFESIONAL No 1', signature_label, light_fill, center_mid, cell_border)
-    _fill_range(ws, row, 3, 4, fill=light_fill, border=cell_border)
-    _merge_and_write(ws, row, 3, 4, 'PROFESIONAL No 2', signature_label, light_fill, center_mid, cell_border)
-    _fill_range(ws, row, 5, 6, fill=light_fill, border=cell_border)
-    _merge_and_write(ws, row, 5, 6, 'ELABORADO POR', signature_label, light_fill, center_mid, cell_border)
-    _fill_range(ws, row, 7, 8, fill=light_fill, border=cell_border)
-    _merge_and_write(ws, row, 7, 8, 'REVISADO POR', signature_label, light_fill, center_mid, cell_border)
-    _fill_range(ws, row, 9, 10, fill=light_fill, border=cell_border)
-    _merge_and_write(ws, row, 9, 10, 'APROBADO POR', signature_label, light_fill, center_mid, cell_border)
-    row += 1
-
-    _fill_range(ws, row, 1, 2, border=cell_border)
-    _merge_and_write(ws, row, 1, 2, profesional1_nombre, signature_name, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 3, 4, border=cell_border)
-    _merge_and_write(ws, row, 3, 4, profesional2_nombre, signature_name, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 5, 6, border=cell_border)
-    _merge_and_write(ws, row, 5, 6, elaborado_nombre, signature_name, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 7, 8, border=cell_border)
-    _merge_and_write(ws, row, 7, 8, revisado_nombre, signature_name, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 9, 10, border=cell_border)
-    _merge_and_write(ws, row, 9, 10, '____________________', signature_name, white_fill, center_mid, cell_border)
-    row += 1
-
-    _fill_range(ws, row, 1, 2, border=cell_border)
-    _merge_and_write(ws, row, 1, 2, profesional1_cargo, signature_cargo, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 3, 4, border=cell_border)
-    _merge_and_write(ws, row, 3, 4, profesional2_cargo, signature_cargo, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 5, 6, border=cell_border)
-    _merge_and_write(ws, row, 5, 6, elaborado_cargo, signature_cargo, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 7, 8, border=cell_border)
-    _merge_and_write(ws, row, 7, 8, revisado_cargo, signature_cargo, white_fill, center_mid, cell_border)
-    _fill_range(ws, row, 9, 10, border=cell_border)
-    _merge_and_write(ws, row, 9, 10, '', signature_cargo, white_fill, center_mid, cell_border)
-
-    # ═══════════════════════════════════════════════════════════════════════
-    # PRINT SETTINGS
-    # ═══════════════════════════════════════════════════════════════════════
-    ws.print_title_rows = '1:5'
+    # ── Print settings ───────────────────────────────────────────────────────
+    ws.print_area = f'A1:{get_column_letter(N)}{row - 1}'
+    ws.print_title_rows = '1:4'
     ws.page_setup.orientation = 'landscape'
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
     ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_margins.left = 0.25
+    ws.page_margins.right = 0.25
+    ws.page_margins.top = 0.4
+    ws.page_margins.bottom = 0.4
+    ws.print_options.horizontalCentered = True
+    ws.freeze_panes = 'A6'
 
     buf = BytesIO()
     wb.save(buf)

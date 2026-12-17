@@ -263,7 +263,7 @@ function CRM() {
             try {
                 await axiosInstance.delete(`${API_URL}${id}/`);
                 fetchClientes();
-            } catch (err) {
+            } catch (_err) {
                 alert("Error al eliminar el cliente.");
             }
         }

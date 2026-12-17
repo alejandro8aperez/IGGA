@@ -60,7 +60,7 @@ function POS() {
     const [sesionActiva, setSesionActiva] = useState(null);
     const [showCloseSessionModal, setShowCloseSessionModal] = useState(false);
     const [montoContado, setMontoContado] = useState('');
-    const [reportData, setReportData] = useState(null);
+    const [_reportData, _setReportData] = useState(null);
 
     useEffect(() => {
         fetchData();
@@ -73,7 +73,7 @@ function POS() {
         setLoading(true);
         setError(null);
         try {
-            // Usamos URLs relativas - axios.defaults.baseURL ya apunta a /api/
+            // Usamos URLs relativas - axiosInstance.defaults.baseURL ya apunta a /api/
             const config = { timeout: 10000 };
 
             const [prodRes, catRes, sesionRes] = await Promise.all([
@@ -116,7 +116,7 @@ function POS() {
                 estado: 'abierta'
             });
             setSesionActiva(res.data);
-        } catch (err) {
+        } catch (_err) {
             setError('No se pudo abrir la caja. Verifique la conexion.');
         }
     };
@@ -129,7 +129,7 @@ function POS() {
             });
             alert('Caja cerrada con exito.');
             navigate('/');
-        } catch (err) {
+        } catch (_err) {
             alert('Error al cerrar caja.');
         }
     };
@@ -175,7 +175,7 @@ function POS() {
         try {
             serialReaderRef.current?.cancel();
             await serialPort?.close();
-        } catch {}
+        } catch { setPesoEnVivo(''); }
         setSerialPort(null);
         setBasiclaConectada(false);
         setPesoEnVivo('');
@@ -873,7 +873,7 @@ function ProductCard({ product, onClick }) {
         const filename = rawImage.split('/').pop();
         // Usamos URL relativa - axios ya tiene baseURL configurada
         // Pero para imagenes necesitamos la URL completa del backend
-        const baseUrl = axios.defaults.baseURL?.replace(/\/api\/?$/, '') || '';
+        const baseUrl = axiosInstance.defaults.baseURL?.replace(/\/api\/?$/, '') || '';
         imageUrl = `${baseUrl}/test-image/${filename}?v=${product.id}`;
         console.log(`Cargando imagen para ${product.nombre}: ${imageUrl}`);
     }
@@ -958,7 +958,7 @@ function CartItem({ item, onRemove, onUpdateQty, onReweigh, onForceWeight, isPes
         imageUrl = rawImage;
     } else if (rawImage) {
         const filename = rawImage.split('/').pop();
-        const baseUrl = axios.defaults.baseURL?.replace(/\/api\/?$/, '') || '';
+        const baseUrl = axiosInstance.defaults.baseURL?.replace(/\/api\/?$/, '') || '';
         imageUrl = `${baseUrl}/test-image/${filename}?v=${item.id}`;
     }
 

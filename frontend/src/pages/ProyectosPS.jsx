@@ -13,7 +13,7 @@ function ProyectosPS() {
             try {
                 const res = await axiosInstance.get(BASE_URL + '/proyectos/proyectos-ps/');
                 setProyectos(res.data);
-            } catch (err) {
+            } catch (_err) {
                 setError('No se pudieron cargar los proyectos PS.');
             } finally {
                 setLoading(false);

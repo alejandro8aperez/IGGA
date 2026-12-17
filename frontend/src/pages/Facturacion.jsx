@@ -19,9 +19,9 @@ function Facturacion() {
     const [facturas, setFacturas] = useState([]);
     const [clientes, setClientes] = useState([]);
     const [productos, setProductos] = useState([]);
-    const [resolucion, setResolucion] = useState(null);
+    const [_resolucion, setResolucion] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [_error, setError] = useState(null);
 
     const [currentFacturaId, setCurrentFacturaId] = useState(null);
     const [showNewForm, setShowNewForm] = useState(false);
@@ -154,7 +154,7 @@ function Facturacion() {
         }
     };
 
-    const enviarADIAN = async (factura) => {
+    const _enviarADIAN = async (factura) => {
         if (window.confirm(`¿Enviar factura ${factura.numero_factura} a la DIAN via Facturatech?`)) {
             try {
                 const xmlData = {
@@ -287,7 +287,7 @@ function Facturacion() {
                 img.src = '/logo_boquilla.png';
                 try {
                     doc.addImage(img, 'PNG', 15, 10, 30, 30);
-                } catch(e) {
+                } catch(_e) {
                     console.log("Logo no cargado, usando texto");
                 }
 
@@ -388,7 +388,7 @@ function Facturacion() {
         }
     };
 
-    const createResolution = async () => {
+    const _createResolution = async () => {
         try {
             await axiosInstance.post(API.FACTURACION.RESOLUCIONES, {
                 prefijo: 'FE', numero_inicial: 1, numero_final: 10000, numero_actual: 1,

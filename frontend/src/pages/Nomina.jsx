@@ -93,7 +93,7 @@ const Nomina = () => {
             setSelectedPeriod(res.data);
             setIsNewPeriodModalOpen(false);
             showNotify("Periodo creado correctamente");
-        } catch (error) {
+        } catch (_error) {
             alert("Error al crear el periodo");
         }
     };
@@ -164,7 +164,7 @@ const Nomina = () => {
             link.setAttribute('download', `Voucher_${nomina.empleado_nombre}.pdf`);
             document.body.appendChild(link);
             link.click();
-        } catch (error) {
+        } catch (_error) {
             alert("Error al generar el voucher");
         }
     };

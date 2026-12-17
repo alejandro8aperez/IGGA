@@ -88,11 +88,11 @@ const s = {
 export default function Ventas() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [activeTab, setActiveTab] = useState('ordenes');
+  const [_activeTab, _setActiveTab] = useState('ordenes');
   const [ordenes, setOrdenes] = useState([]);
-  const [facturas, setFacturas] = useState([]);
+  const [_facturas, setFacturas] = useState([]);
   const [clientes, setClientes] = useState([]);
-  const [notasCredito, setNotasCredito] = useState([]);
+  const [_notasCredito, setNotasCredito] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [productos, setProductos] = useState([]);
   const [isOrdModalOpen, setIsOrdModalOpen] = useState(false);

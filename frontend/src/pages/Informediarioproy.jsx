@@ -83,7 +83,7 @@ function InformeDiarioContent() {
   const [formSnapshot, setFormSnapshot]     = useState(null); // radiografia del form para Reportes
 
   // Fotos levantadas aquí para que los botones del top bar puedan acceder
-  const [fotosActuales, setFotosActuales] = useState({});
+  const [_fotosActuales, setFotosActuales] = useState({});
   const [showMatrizModal, setShowMatrizModal] = useState(false);
   const [showMobileActions, setShowMobileActions] = useState(false);
 
@@ -188,7 +188,7 @@ function InformeDiarioContent() {
       link.click();
       link.parentNode.removeChild(link);
       toast.success("Excel exportado correctamente", { id: toastId });
-    } catch (error) {
+    } catch (_error) {
       toast.error("Error al exportar Excel", { id: toastId });
     }
   };
@@ -205,7 +205,7 @@ function InformeDiarioContent() {
 
       exportarPDFReporte(detalle, fotos);
       toast.success("PDF listo ✓", { id: toastId });
-    } catch (error) {
+    } catch (_error) {
       toast.error("Error al generar PDF", { id: toastId });
     }
   };

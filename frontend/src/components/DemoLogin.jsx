@@ -69,7 +69,7 @@ export default function DemoLogin({ onLogin }) {
                         color: '#1a202c',
                         margin: '0 0 0.5rem 0'
                     }}>
-                        8AMPERIOS ERP
+                        IGGA ERP
                     </h1>
                     <p style={{ 
                         color: '#718096', 
@@ -93,7 +93,7 @@ export default function DemoLogin({ onLogin }) {
                 }}>
                     <AlertCircle size={20} style={{ color: '#0ea5e9', flexShrink: 0 }} />
                     <div style={{ fontSize: '0.875rem', color: '#0c4a6e' }}>
-                        <strong>Modo Demostración:</strong> Esta es una versión de evaluación del ERP 8AMPERIOS. 
+                        <strong>Modo Demostración:</strong> Esta es una versión de evaluación del ERP IGGA.
                         Usa las siguientes credenciales para explorar todas las funcionalidades.
                     </div>
                 </div>
@@ -273,7 +273,7 @@ export default function DemoLogin({ onLogin }) {
                     color: '#9ca3af'
                 }}>
                     <p style={{ margin: '0 0 0.5rem 0' }}>
-                        © 2024 8AMPERIOS SAS - Todos los derechos reservados
+                        © 2024 IGGA - Todos los derechos reservados
                     </p>
                     <p style={{ margin: 0 }}>
                         Sistema de Gestión Empresarial v1.0 - Modo Demostración

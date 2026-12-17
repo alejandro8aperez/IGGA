@@ -31,7 +31,6 @@ import Reportes from './pages/Reportes';
 import ReportesAvanzados from './pages/ReportesAvanzados';
 import Tesoreria from './pages/Tesoreria';
 import Activos from './pages/Activos';
-import KAVE from './pages/Kave';
 import FormDesignerPage from './pages/FormDesignerPage';
 
 function App() {
@@ -71,7 +70,6 @@ function App() {
                         <Route path="/reportes" element={<Reportes />} />
                         <Route path="/reportes-avanzados" element={<ReportesAvanzados />} />
                         <Route path="/tesoreria" element={<Tesoreria />} />
-                        <Route path="/kave" element={<KAVE />} />
                         <Route path="*" element={<div style={{padding: '2rem', textAlign: 'center'}}><h2>Módulo en construcción</h2></div>} />
                     </Route>
                 </Routes>

@@ -246,7 +246,7 @@ function Produccion() {
     const [productos, setProductos] = useState([]);
     const [recetas, setRecetas] = useState([]);
     const [ordenes, setOrdenes] = useState([]);
-    const [instructivos, setInstructivos] = useState([]);
+    const [_instructivos, setInstructivos] = useState([]);
 
     const [showNewRecetaForm, setShowNewRecetaForm] = useState(false);
     const [showNewOrdenForm, setShowNewOrdenForm] = useState(false);

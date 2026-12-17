@@ -21,7 +21,7 @@ function Planeacion() {
                 ]);
                 setPlanes(plansRes.data);
                 setObjetivos(objRes.data);
-            } catch (err) {
+            } catch (_err) {
                 setError('No se pudo conectar con el módulo de planeación.');
             } finally {
                 setLoading(false);

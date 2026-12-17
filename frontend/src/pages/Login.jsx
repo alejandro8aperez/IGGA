@@ -106,7 +106,7 @@ const Login = () => {
                     }}>
                         <img
                             src="/logo.png"
-                            alt="Logo ERP 8AMPERIOS"
+                            alt="Logo ERP IGGA"
                             style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                             onError={(e) => {
                                 e.target.style.display = 'none';
@@ -117,7 +117,7 @@ const Login = () => {
                     <h1 style={{ fontSize: '1.4rem', fontWeight: 700, color: '#f8fafc', margin: '0 0 0.4rem' }}>
                         INGENIERIA Y GESTION ADMINISTRATIVA
                     </h1>
-                    <p style={{ color: '#64748b', fontSize: '0.875rem', margin: 0 }}>ERP 8AMPERIOS</p>
+                    <p style={{ color: '#64748b', fontSize: '0.875rem', margin: 0 }}>ERP IGGA</p>
                 </div>
 
                 {error && (
@@ -195,7 +195,7 @@ const Login = () => {
                 </div>
 
                 <p style={{ textAlign: 'center', color: '#1e3a5f', fontSize: '0.72rem', marginTop: '1.25rem' }}>
-                    8AMPERIOS © {new Date().getFullYear()} · Medellín, Colombia
+                    IGGA © {new Date().getFullYear()} · Medellín, Colombia
                 </p>
             </div>
             <style>{`@keyframes erp-spin{to{transform:rotate(360deg)}}`}</style>

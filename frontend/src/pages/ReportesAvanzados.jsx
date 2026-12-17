@@ -45,14 +45,15 @@ const SAMPLE_DATA = {
 };
 
 function ReportesAvanzados() {
+    const navigate = useNavigate();
     const [ventasMensuales, setVentasMensuales] = useState(SAMPLE_DATA.ventasMensuales);
     const [productosVendidos, setProductosVendidos] = useState(SAMPLE_DATA.productosVendidos);
     const [estadoProyectos, setEstadoProyectos] = useState(SAMPLE_DATA.estadoProyectos);
     const [conversionLeads, setConversionLeads] = useState(SAMPLE_DATA.conversionLeads);
     const [calidadProductos, setCalidadProductos] = useState(SAMPLE_DATA.calidadProductos);
-    const [dashboardCompleto, setDashboardCompleto] = useState(SAMPLE_DATA.dashboardCompleto);
+    const [dashboardCompleto, _setDashboardCompleto] = useState(SAMPLE_DATA.dashboardCompleto);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [_error, _setError] = useState(null);
 
     useEffect(() => {
         fetchAllReports();
@@ -67,7 +68,7 @@ function ReportesAvanzados() {
 
             try {
                 const [
-                    resVentas, resCompras, resProductos,
+                    resVentas, _resCompras, resProductos,
                     resProyectos, resLeads, resCalidad
                 ] = await Promise.race([
                     Promise.all([
@@ -86,7 +87,7 @@ function ReportesAvanzados() {
                 setEstadoProyectos(resProyectos.data);
                 setConversionLeads(resLeads.data);
                 setCalidadProductos(resCalidad.data);
-            } catch (err) {
+            } catch (_err) {
                 // Usar datos de ejemplo si la API falla
                 console.log('Usando datos de ejemplo para reportes');
             }

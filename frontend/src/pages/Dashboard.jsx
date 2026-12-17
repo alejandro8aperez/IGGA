@@ -1,4 +1,4 @@
-mport { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axiosInstance from '../config/axiosConfig';
@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 export default function Dashboard() {
-    const { user } = useAuth();
+    useAuth();
     const navigate = useNavigate();
     const [data, setData] = useState({
         resumen: { total_clientes: 0, total_cotizaciones: 0, ventas_totales: 0, compras_totales: 0, balance: 0 },

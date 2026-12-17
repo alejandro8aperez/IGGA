@@ -24,7 +24,6 @@ const API_PROVEEDORES   = API.COMPRAS.PROVEEDORES;
 const API_ORDENES       = API.COMPRAS.ORDENES;
 const API_PRODUCTOS     = API.INVENTARIOS.PRODUCTOS;
 const API_PROYECTOS     = API.OPERACIONES.PROYECTOS;
-const API_DISEÑOS       = API.KAVE.DESIGNS;
 const API_INFORMES      = API.INFORME_DIARIO.INFORMES;
 const API_EMPLEADOS     = API.RRHH.EMPLEADOS;
 const API_INSPECCIONES  = API.CALIDAD.INSPECCIONES;
@@ -186,7 +185,7 @@ export default function Home() {
     const { isMobileMode, setMobileMode } = useMobileMode();
     const [selectedModule, setSelectedModule] = useState(null);
     const [loading, setLoading] = useState(false);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, _setSearchTerm] = useState('');
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const [stats, setStats] = useState({
         clientes: 0,
@@ -198,7 +197,6 @@ export default function Home() {
         ordenes: 0,
         productos: 0,
         proyectos: 0,
-        diseños: 0,
         informes: 0,
         empleados: 0,
         inspecciones: 0
@@ -232,7 +230,6 @@ export default function Home() {
                 axiosInstance.get(API_ORDENES),
                 axiosInstance.get(API_PRODUCTOS),
                 axiosInstance.get(API_PROYECTOS),
-                axiosInstance.get(API_DISEÑOS),
                 axiosInstance.get(API_INFORMES),
                 axiosInstance.get(API_EMPLEADOS),
                 axiosInstance.get(API_INSPECCIONES)
@@ -258,10 +255,9 @@ export default function Home() {
                 ordenes: getValue(results[5]),
                 productos: totalProductosMaestro,
                 proyectos: getValue(results[7]),
-                diseños: getValue(results[8]),
-                informes: getValue(results[9]),
-                empleados: getValue(results[10]),
-                inspecciones: getValue(results[11])
+                informes: getValue(results[8]),
+                empleados: getValue(results[9]),
+                inspecciones: getValue(results[10])
             });
         } catch (error) {
             console.error('Error fetching stats:', error);

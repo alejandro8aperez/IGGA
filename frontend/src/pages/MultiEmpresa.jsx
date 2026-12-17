@@ -4,6 +4,7 @@ import axiosInstance, { BASE_URL } from '../config/axiosConfig';
 import { Building2, Plus, Edit3, Trash2, X, Users, Settings, Globe, Shield, Edit, Eye } from 'lucide-react';
 
 function MultiEmpresa() {
+    const navigate = useNavigate();
     const [empresas, setEmpresas] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);

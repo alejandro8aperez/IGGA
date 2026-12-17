@@ -867,7 +867,7 @@ function RRHH() {
             <div style={styles.header}>
                 <div>
                     <h1 style={styles.title}>Recursos Humanos</h1>
-                    <p style={styles.subtitle}>Gestión de Empleados — ERP 8AMPERIOS</p>
+                    <p style={styles.subtitle}>Gestión de Empleados — ERP IGGA</p>
                 </div>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                     <button 

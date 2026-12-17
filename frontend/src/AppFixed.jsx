@@ -1,5 +1,4 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
 import { LayoutDashboard, Menu, LogOut } from 'lucide-react';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';

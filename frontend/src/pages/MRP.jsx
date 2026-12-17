@@ -24,13 +24,13 @@ export default function MRP() {
 
     // MPS data
     const [mpsItems, setMpsItems] = useState([]);
-    const [showMpsModal, setShowMpsModal] = useState(false);
-    const [currentMps, setCurrentMps] = useState(null);
+    const [_showMpsModal, _setShowMpsModal] = useState(false);
+    const [_currentMps, _setCurrentMps] = useState(null);
 
     // BOM data
     const [bomItems, setBomItems] = useState([]);
-    const [showBomModal, setShowBomModal] = useState(false);
-    const [currentBom, setCurrentBom] = useState(null);
+    const [_showBomModal, _setShowBomModal] = useState(false);
+    const [_currentBom, _setCurrentBom] = useState(null);
 
     // Requerimientos data
     const [requerimientos, setRequerimientos] = useState([]);

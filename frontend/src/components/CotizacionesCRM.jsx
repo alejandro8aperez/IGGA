@@ -208,7 +208,7 @@ export default function CotizacionesCRM() {
             try {
                 await axiosInstance.delete(`${API_URL}${id}/`);
                 fetchDatos();
-            } catch (err) {
+            } catch (_err) {
                 alert("Error al eliminar la cotización.");
             }
         }
@@ -234,7 +234,7 @@ export default function CotizacionesCRM() {
     };
 
     const handleConvertToSale = async (coti) => {
-        if (!window.confirm(`¿Desea convertir la cotización ${coti.numero_cotizacion || `KAVE-${String(coti.id).padStart(4, '0')}`} en una Orden de Venta real?`)) {
+        if (!window.confirm(`¿Desea convertir la cotización ${coti.numero_cotizacion || `COT-${String(coti.id).padStart(4, '0')}`} en una Orden de Venta real?`)) {
             return;
         }
 
@@ -276,7 +276,7 @@ export default function CotizacionesCRM() {
 
     const handleViewDetails = (coti) => {
         const itemsInfo = (coti.detalles || []).map(d => `- ${d.producto}: ${d.cantidad} ud`).join('\n');
-        alert(`Cotización: ${coti.numero_cotizacion || `KAVE-${String(coti.id).padStart(4, '0')}`}
+        alert(`Cotización: ${coti.numero_cotizacion || `COT-${String(coti.id).padStart(4, '0')}`}
 
 Cliente: ${coti.cliente_nombre || (clientes.find(c => c.id === coti.cliente)?.nombre)}
 Asunto: ${coti.asunto}
@@ -453,7 +453,7 @@ PRODUCTOS:\n${itemsInfo}`);
                                     <td style={{ padding: '1rem', fontWeight: '600', color: '#2d3748' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                             <FileText size={16} style={{ color: '#667eea' }} />
-                                            {coti.numero_cotizacion || `KAVE-${String(coti.id).padStart(4, '0')}`}
+                                            {coti.numero_cotizacion || `COT-${String(coti.id).padStart(4, '0')}`}
                                         </div>
                                     </td>
                                     <td style={{ padding: '1rem', fontWeight: '600', color: '#2d3748' }}>

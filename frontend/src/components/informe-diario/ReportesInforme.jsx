@@ -306,38 +306,31 @@ function ReportesInforme({ informeId, informe, formSnapshot }) {
               <tr>
                 <td style={{ width: '20%', textAlign: 'center', border: '1px solid #94a3b8', padding: '6px 8px' }}>
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>Profesional No 1</div>
-                  {d?.profesional_1_detalle?.firma_url && (
-                    <img src={d.profesional_1_detalle.firma_url} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
-                  )}
+                  <img src={_firmaUrl(d?.profesional_1_detalle, 'profesional_1')} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
                   <div style={{ fontWeight: 600, fontSize: 10 }}>{d?.profesional_1_detalle?.nombre_completo || '_______________'}</div>
                   <div style={{ fontSize: 9, color: '#64748b' }}>{d?.profesional_1_detalle?.cargo_nombre || ''}</div>
                 </td>
                 <td style={{ width: '20%', textAlign: 'center', border: '1px solid #94a3b8', padding: '6px 8px' }}>
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>Profesional No 2</div>
-                  {d?.profesional_2_detalle?.firma_url && (
-                    <img src={d.profesional_2_detalle.firma_url} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
-                  )}
+                  <img src={_firmaUrl(d?.profesional_2_detalle, 'profesional_2')} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
                   <div style={{ fontWeight: 600, fontSize: 10 }}>{d?.profesional_2_detalle?.nombre_completo || '_______________'}</div>
                   <div style={{ fontSize: 9, color: '#64748b' }}>{d?.profesional_2_detalle?.cargo_nombre || ''}</div>
                 </td>
                 <td style={{ width: '20%', textAlign: 'center', border: '1px solid #94a3b8', padding: '6px 8px' }}>
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>Elaborado por</div>
-                  {d?.elaborado_por_detalle?.firma_url && (
-                    <img src={d.elaborado_por_detalle.firma_url} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
-                  )}
+                  <img src={_firmaUrl(d?.elaborado_por_detalle, 'elaborado_por')} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
                   <div style={{ fontWeight: 600, fontSize: 10 }}>{d?.elaborado_por_detalle?.nombre_completo || d?.elaborado_por_texto || d?.nombre_elaborado || '_______________'}</div>
                   <div style={{ fontSize: 9, color: '#64748b' }}>{d?.elaborado_por_detalle?.cargo_nombre || d?.cargo_elaborado || ''}</div>
                 </td>
                 <td style={{ width: '20%', textAlign: 'center', border: '1px solid #94a3b8', padding: '6px 8px' }}>
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>Revisado por</div>
-                  {d?.revisado_por_detalle?.firma_url && (
-                    <img src={d.revisado_por_detalle.firma_url} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
-                  )}
+                  <img src={_firmaUrl(d?.revisado_por_detalle, 'revisado_por')} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
                   <div style={{ fontWeight: 600, fontSize: 10 }}>{d?.revisado_por_detalle?.nombre_completo || d?.revisado_por_texto || d?.nombre_revisado || '_______________'}</div>
                   <div style={{ fontSize: 9, color: '#64748b' }}>{d?.revisado_por_detalle?.cargo_nombre || d?.cargo_revisado || ''}</div>
                 </td>
                 <td style={{ width: '20%', textAlign: 'center', border: '1px solid #94a3b8', padding: '6px 8px' }}>
                   <div style={{ fontWeight: 700, marginBottom: 4 }}>Aprobado por</div>
+                  <img src={_firmaUrl(null, 'aprobado_por')} alt="Firma" style={{ maxHeight: 40, marginBottom: 4 }} />
                   <div style={{ fontWeight: 600, fontSize: 10 }}>{'_______________'}</div>
                 </td>
               </tr>
@@ -378,6 +371,9 @@ const _imgUrl = (src) => {
   const raw = import.meta.env.VITE_API_URL || 'https://erp-backend-a37b.onrender.com/api/';
   return raw.replace(/\/api\/?$/, '').replace(/\/+$/, '') + (src.startsWith('/') ? src : '/' + src);
 };
+
+const _firmaUrl = (detalle, role) =>
+  detalle?.firma_url || _imgUrl(`/static/informe_diario/firmas/${role}.png`);
 
 export function exportarPDFReporte(data, fotos = []) {
   if (!data) { toast.warning('No hay datos para exportar'); return; }
@@ -675,7 +671,7 @@ export function exportarPDFReporte(data, fotos = []) {
         ).join('')}
       </div>
       <div class="rain-row">
-        ${horasLluvia.map((conLluvia, h) =>
+        ${horasLluvia.map((conLluvia, _h) =>
           `<div class="rain-cell ${conLluvia ? 'rain' : 'dry'}" style="font-size:6.5px">${conLluvia ? '///' : '---'}</div>`
         ).join('')}
       </div>
@@ -756,31 +752,31 @@ export function exportarPDFReporte(data, fotos = []) {
       <tr>
         <td>
           <div class="label">Profesional No 1</div>
-          ${data.profesional_1_detalle?.firma_url ? `<div><img class="sig-img" src="${data.profesional_1_detalle.firma_url}" /></div>` : '<div style="height:38px;margin-bottom:4px"></div>'}
+          <div><img class="sig-img" src="${_firmaUrl(data.profesional_1_detalle, 'profesional_1')}" /></div>
           <div class="name">${data.profesional_1_detalle?.nombre_completo || '____________________'}</div>
           <div class="cargo">${data.profesional_1_detalle?.cargo_nombre || ''}</div>
         </td>
         <td>
           <div class="label">Profesional No 2</div>
-          ${data.profesional_2_detalle?.firma_url ? `<div><img class="sig-img" src="${data.profesional_2_detalle.firma_url}" /></div>` : '<div style="height:38px;margin-bottom:4px"></div>'}
+          <div><img class="sig-img" src="${_firmaUrl(data.profesional_2_detalle, 'profesional_2')}" /></div>
           <div class="name">${data.profesional_2_detalle?.nombre_completo || '____________________'}</div>
           <div class="cargo">${data.profesional_2_detalle?.cargo_nombre || ''}</div>
         </td>
         <td>
           <div class="label">Elaborado por</div>
-          ${data.elaborado_por_detalle?.firma_url ? `<div><img class="sig-img" src="${data.elaborado_por_detalle.firma_url}" /></div>` : '<div style="height:38px;margin-bottom:4px"></div>'}
+          <div><img class="sig-img" src="${_firmaUrl(data.elaborado_por_detalle, 'elaborado_por')}" /></div>
           <div class="name">${data.elaborado_por_detalle?.nombre_completo || data.elaborado_por_texto || '____________________'}</div>
           <div class="cargo">${data.elaborado_por_detalle?.cargo_nombre || data.cargo_elaborado || ''}</div>
         </td>
         <td>
           <div class="label">Revisado por</div>
-          ${data.revisado_por_detalle?.firma_url ? `<div><img class="sig-img" src="${data.revisado_por_detalle.firma_url}" /></div>` : '<div style="height:38px;margin-bottom:4px"></div>'}
+          <div><img class="sig-img" src="${_firmaUrl(data.revisado_por_detalle, 'revisado_por')}" /></div>
           <div class="name">${data.revisado_por_detalle?.nombre_completo || data.revisado_por_texto || '____________________'}</div>
           <div class="cargo">${data.revisado_por_detalle?.cargo_nombre || data.cargo_revisado || ''}</div>
         </td>
         <td>
           <div class="label">Aprobado por</div>
-          <div style="height:38px;margin-bottom:4px"></div>
+          <div><img class="sig-img" src="${_firmaUrl(null, 'aprobado_por')}" /></div>
           <div class="name">____________________</div>
           <div class="cargo">&nbsp;</div>
         </td>

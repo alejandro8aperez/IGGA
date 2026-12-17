@@ -34,7 +34,7 @@ export default function CotizadorProfesional() {
     const [clientes, setClientes] = useState([]);
     const [productos, setProductos] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [_error, setError] = useState(null);
     const [vistaPrevia, setVistaPrevia] = useState(false);
     const [buscandoProducto, setBuscandoProducto] = useState('');
     const [modalProducto, setModalProducto] = useState(false);
@@ -433,7 +433,7 @@ export default function CotizadorProfesional() {
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {cotizacion.items.map((item, index) => (
+                                        {cotizacion.items.map((item, _index) => (
                                             <tr key={item.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
                                                 <td style={{ padding: '0.75rem' }}>
                                                     <div>
@@ -787,7 +787,7 @@ export default function CotizadorProfesional() {
                                     color: '#1a202c',
                                     margin: '0 0 0.5rem 0'
                                 }}>
-                                    8AMPERIOS SAS
+                                    IGGA
                                 </h1>
                                 <p style={{ color: '#718096', margin: 0, fontSize: '0.9rem' }}>
                                     Ingeniería y Soluciones Eléctricas
@@ -969,10 +969,10 @@ export default function CotizadorProfesional() {
                         fontSize: '0.8rem'
                     }}>
                         <p style={{ margin: '0 0 0.5rem 0' }}>
-                            Gracias por su confianza en 8AMPERIOS SAS
+                            Gracias por su confianza en IGGA
                         </p>
                         <p style={{ margin: 0 }}>
-                            NIT: 901.234.567-8 | Tel: +57 1 234 5678 | www.8amperios.com
+                            NIT: 901.234.567-8 | Tel: +57 1 234 5678
                         </p>
                     </div>
                 </div>

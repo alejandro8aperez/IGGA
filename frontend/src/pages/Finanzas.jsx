@@ -24,7 +24,7 @@ function Finanzas() {
             setCuentas(respCuentas.data);
             setTransacciones(respTrans.data);
             setLoading(false);
-        } catch (err) {
+        } catch (_err) {
             setError('Error al cargar datos financieros.');
             setLoading(false);
         }

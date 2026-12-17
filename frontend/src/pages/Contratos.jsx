@@ -28,7 +28,7 @@ function Contratos() {
                 ]);
                 setContratos(contratosRes.data);
                 setProveedores(proveedoresRes.data);
-            } catch (err) {
+            } catch (_err) {
                 setError('Error al cargar contratos o proveedores.');
             } finally {
                 setLoading(false);
@@ -54,7 +54,7 @@ function Contratos() {
             setForm({
                 codigo: '', proveedor: '', tipo: 'compra', descripcion: '', fecha_inicio: '', fecha_fin: '', valor_contrato: '', estado: 'negociacion'
             });
-        } catch (err) {
+        } catch (_err) {
             setError('No se pudo guardar el contrato.');
         }
     };

@@ -576,10 +576,10 @@ export default function Compras() {
     // Calcular estadísticas
     const totalProveedores = proveedores.length;
     const proveedoresActivos = proveedores.filter(prov => prov.estado === 'activo').length;
-    const totalOrdenes = ordenes.length;
+    const _totalOrdenes = ordenes.length;
     const ordenesPendientes = ordenes.filter(ord => ord.estado === 'pendiente').length;
     const totalCompras = ordenes.reduce((sum, ord) => sum + (ord.total || 0), 0);
-    const recepcionesPendientes = recepciones.filter(rec => rec.estado === 'pendiente').length;
+    const _recepcionesPendientes = recepciones.filter(rec => rec.estado === 'pendiente').length;
 
     if (loading) {
         return (

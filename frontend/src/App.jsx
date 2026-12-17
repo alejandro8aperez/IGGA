@@ -5,7 +5,7 @@ import {
     Users, ShoppingCart, Package, Boxes, TrendingUp, Truck, Wrench,
     DollarSign, BookOpen, Wallet, BarChart3, Settings, Building2,
     ClipboardList, Cpu, Award, Megaphone, HeartHandshake,
-    FolderOpen, Zap, Factory, MapPin, ChevronDown, ChevronRight
+    FolderOpen, Factory, MapPin, ChevronDown, ChevronRight
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { MobileModeProvider } from './context/MobileModeContext';
@@ -23,7 +23,6 @@ const DemoPage             = lazy(() => import('./pages/DemoPage'));
 const Login                = lazy(() => import('./pages/Login'));
 const FormDesignerPage     = lazy(() => import('./pages/FormDesignerPage'));
 const CotizadorProfesional = lazy(() => import('./components/CotizadorProfesional_Moderno'));
-const KAVE_Moderno         = lazy(() => import('./pages/KAVE_Moderno'));
 const MultiEmpresa_Moderno = lazy(() => import('./pages/MultiEmpresa'));
 const MRP_Moderno          = lazy(() => import('./pages/MRP'));
 const Ventas_Moderno       = lazy(() => import('./pages/Ventas'));
@@ -112,12 +111,6 @@ const NAV_GROUPS = [
             { path: '/calidad',       name: 'Calidad',      icon: Award },
             { path: '/formatos-iso',  name: 'ISO 9001',     icon: FolderOpen },
             { path: '/form-designer', name: 'Formularios',  icon: FolderOpen },
-        ]
-    },
-    {
-        grupo: 'Clientes Especiales',
-        items: [
-            { path: '/kave', name: 'KAVE Transformadores', icon: Zap },
         ]
     },
     {
@@ -248,10 +241,10 @@ function Sidebar({ width, setWidth, isOpen, onClose }) {
                         margin:'0 auto 0.6rem', fontWeight:800,
                         fontSize: isCollapsed?'0.9rem':'1.2rem',
                         boxShadow:'0 4px 15px rgba(102,126,234,0.4)'
-                    }}>8A</div>
+                    }}>IGGA</div>
                     {!isCollapsed && (
                         <>
-                            <div style={{ fontSize:'0.95rem', fontWeight:700, color:'#f1f5f9' }}>8AMPERIOS</div>
+                            <div style={{ fontSize:'0.95rem', fontWeight:700, color:'#f1f5f9' }}>IGGA</div>
                             <div style={{ fontSize:'0.68rem', color:'#475569', marginTop:'2px' }}>Sistema ERP Empresarial</div>
                         </>
                     )}
@@ -323,7 +316,7 @@ function TopBar({ onMenuClick, isDemoMode }) {
             <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', flex:1 }}>
                 <ModuleIcon size={17} color="#667eea"/>
                 <span style={{ color:'#f1f5f9', fontWeight:600, fontSize:'0.9rem' }}>
-                    {current?.name || 'ERP 8AMPERIOS'}
+                    {current?.name || 'ERP IGGA'}
                 </span>
             </div>
 
@@ -386,7 +379,6 @@ function AppContent() {
                         <Route path="/dashboard"    element={<P><Dashboard/></P>}/>
                         <Route path="/cotizador"    element={<P><CotizadorProfesional/></P>}/>
                         <Route path="/form-designer" element={<P><FormDesignerPage/></P>}/>
-                        <Route path="/kave"          element={<P><KAVE_Moderno/></P>}/>
                         <Route path="/multi-empresa" element={<P><MultiEmpresa_Moderno/></P>}/>
                         <Route path="/mrp"           element={<P><MRP_Moderno/></P>}/>
                         <Route path="/ventas"        element={<P><Ventas_Moderno/></P>}/>

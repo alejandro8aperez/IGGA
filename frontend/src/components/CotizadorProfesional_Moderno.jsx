@@ -21,7 +21,7 @@ export default function CotizadorProfesional() {
     const [error, setError] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterEstado, setFilterEstado] = useState('todos');
-    const [filterCliente, setFilterCliente] = useState('todos');
+    const [filterCliente, _setFilterCliente] = useState('todos');
     
     // Form states
     const [formData, setFormData] = useState({
@@ -41,7 +41,7 @@ export default function CotizadorProfesional() {
         notas: ''
     });
 
-    const [showClienteModal, setShowClienteModal] = useState(false);
+    const [_showClienteModal, setShowClienteModal] = useState(false);
     const [editingCotizacion, setEditingCotizacion] = useState(null);
     const [barcodeInput, setBarcodeInput] = useState('');
     const [barcodeBusy, setBarcodeBusy] = useState(false);
@@ -248,7 +248,7 @@ export default function CotizadorProfesional() {
         setEditingCotizacion(null);
     };
 
-    const handleCreateCliente = async (clienteData) => {
+    const _handleCreateCliente = async (clienteData) => {
         try {
             await axiosInstance.post(API_CLIENTES, clienteData);
             fetchData();
@@ -274,7 +274,7 @@ export default function CotizadorProfesional() {
     const totalCotizaciones = cotizaciones.length;
     const cotizacionesAprobadas = cotizaciones.filter(c => c.estado === 'aprobada').length;
     const cotizacionesPendientes = cotizaciones.filter(c => c.estado === 'pendiente').length;
-    const cotizacionesBorrador = cotizaciones.filter(c => c.estado === 'borrador').length;
+    const _cotizacionesBorrador = cotizaciones.filter(c => c.estado === 'borrador').length;
     const valorTotal = cotizaciones.reduce((sum, c) => sum + c.total, 0);
 
     if (loading) {

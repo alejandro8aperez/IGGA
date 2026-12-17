@@ -43,7 +43,7 @@ function Tesoreria() {
             if (cuentasRes.status === 'rejected' && transRes.status === 'rejected') {
                 setError('No se pudo conectar con el servidor de Finanzas.');
             }
-        } catch (err) {
+        } catch (_err) {
             setError('Error inesperado al cargar los datos de Tesorería.');
         } finally {
             setLoading(false);
@@ -63,7 +63,7 @@ function Tesoreria() {
             setIsModalOpen(false);
             setForm({ cuenta: '', monto: '', tipo: 'debito', descripcion: '' });
             fetchData();
-        } catch (err) {
+        } catch (_err) {
             alert('No se pudo registrar la transacción. Verifica los datos.');
         }
     };

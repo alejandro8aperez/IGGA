@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Factory, Settings, ShoppingCart, TrendingUp, Users, PackageOpen, DollarSign, Briefcase, UserCheck, Truck, ShieldCheck, Megaphone, BarChart3, Building2, FileText, FolderKanban, Award } from 'lucide-react';
+import { LayoutDashboard, Factory, Settings, ShoppingCart, TrendingUp, Users, PackageOpen, DollarSign, Briefcase, UserCheck, Truck, ShieldCheck, Megaphone, BarChart3, Building2, FileText, Award } from 'lucide-react';
 
 /** Lista de módulos para la portada y el menú lateral (una sola fuente de verdad). */
 export const ERP_MODULES_NAV = [
@@ -30,7 +30,6 @@ export const ERP_MODULES_NAV = [
         { path: '/tesoreria', name: 'Tesorería', icon: DollarSign, color: '#059669', description: 'Gestión de tesorería' },
         { path: '/contratos', name: 'Contratos', icon: FileText, color: '#6B7280', description: 'Gestión de contratos' },
         { path: '/planeacion', name: 'Planeación', icon: BarChart3, color: '#0891B2', description: 'Planeación estratégica' },
-        { path: '/kave', name: 'KAVE', icon: FolderKanban, color: '#8B5CF6', description: 'Gestión de Proyectos KAVE' },
         { path: '/config', name: 'Configuración', icon: Settings, color: '#6B7280', description: 'Parámetros del sistema' },
 ];
 

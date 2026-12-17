@@ -9,7 +9,7 @@ const STATUS = {
   borrador: { bg: "#fffbeb", color: "#d97706" },
 };
 
-export default function InformeLista({ onNuevo, onEditar }) {
+export default function InformeLista({ onEditar }) {
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(null);
   const queryClient = useQueryClient();

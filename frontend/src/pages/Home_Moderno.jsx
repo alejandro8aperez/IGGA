@@ -240,8 +240,8 @@ export default function Home() {
     const [activeModule, setActiveModule] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedCategory, setSelectedCategory] = useState('todos');
-    const [showNotifications, setShowNotifications] = useState(false);
-    const [showUserMenu, setShowUserMenu] = useState(false);
+    const [_showNotifications, _setShowNotifications] = useState(false);
+    const [_showUserMenu, _setShowUserMenu] = useState(false);
     const [currentTime, setCurrentTime] = useState(new Date());
 
     useEffect(() => {

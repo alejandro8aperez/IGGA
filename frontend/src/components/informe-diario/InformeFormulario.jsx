@@ -610,7 +610,7 @@ function EmpresaSelect({ value, onChange, proveedores }) {
 }
 
 // ─── Tabla de recursos (Maquinaria o Personal) ────────────────────────────────
-function TablaRecursos({ titulo, accentColor, recursos, allRecursos, catKey, onChange, proveedores }) {
+function TablaRecursos({ titulo, accentColor, recursos, catKey, onChange, proveedores }) {
   const filas = recursos.filter(r => r.categoria === catKey);
 
   const update = (recursoId, field, value) =>
@@ -834,7 +834,7 @@ const InformeFormulario = forwardRef(({ informe, onGuardado }, ref) => {
   };
 
   // Busca el ID de categoría en el API por keywords de la sección
-  const lookupCatId = (catNombre) => {
+  const _lookupCatId = (catNombre) => {
     const sec = SECCIONES_ACTIVIDADES.find(s => s.titulo === catNombre);
     if (!sec) return null;
     const found = categorias.find(c =>

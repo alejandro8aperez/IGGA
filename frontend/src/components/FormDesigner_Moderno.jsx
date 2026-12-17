@@ -47,15 +47,15 @@ const COMPONENT_TYPES = {
 function FormDesigner() {
   const [components, setComponents] = useState([]);
   const [selectedComponent, setSelectedComponent] = useState(null);
-  const [isDragging, setIsDragging] = useState(false);
+  const [_isDragging, _setIsDragging] = useState(false);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [gridSize] = useState(10);
-  const [cloudFormats, setCloudFormats] = useState([]);
+  const [_cloudFormats, setCloudFormats] = useState([]);
   const [currentFormatName, setCurrentFormatName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showJsonEditor, setShowJsonEditor] = useState(false);
-  const [jsonText, setJsonText] = useState('');
-  const [activeTab, setActiveTab] = useState('components');
+  const [_showJsonEditor, _setShowJsonEditor] = useState(false);
+  const [_jsonText, _setJsonText] = useState('');
+  const [_activeTab, _setActiveTab] = useState('components');
   const canvasRef = useRef(null);
   const loadFileInputRef = useRef(null);
 
@@ -125,7 +125,7 @@ function FormDesigner() {
     }
   };
 
-  const deleteFromCloud = async (formatId) => {
+  const _deleteFromCloud = async (formatId) => {
     if (!window.confirm('¿Está seguro de eliminar este formato?')) return;
 
     try {
@@ -232,7 +232,7 @@ function FormDesigner() {
         setComponents(data.componentes || []);
         setCurrentFormatName(data.nombre || '');
         setSelectedComponent(null);
-      } catch (error) {
+      } catch (_error) {
         alert('Error al leer el archivo JSON');
       }
     };
@@ -644,7 +644,7 @@ function FormDesigner() {
             {components.map(component => (
               <div
                 key={component.id}
-                onMouseDown={(e) => {
+                onMouseDown={(_e) => {
                   if (!isPreviewMode) {
                     setSelectedComponent(component);
                     const handleMouseMove = (e) => handleComponentDrag(e, component);

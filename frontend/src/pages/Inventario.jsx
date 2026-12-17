@@ -12,7 +12,7 @@ import { API } from '../config/api';
 const API_BASE = API.INVENTARIOS.PRODUCTOS.replace('productos/', '');
 
 export default function Inventario() {
-    const navigate = useNavigate();
+    const _navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [activeTab, setActiveTab] = useState('productos');
@@ -52,7 +52,7 @@ export default function Inventario() {
         fetchData();
     }, []);
 
-    const handleQuickCategoryUpdate = async (productId, categoryId) => {
+    const _handleQuickCategoryUpdate = async (productId, categoryId) => {
         try {
             await axiosInstance.patch(`${API.INVENTARIOS.PRODUCTOS}${productId}/`, { categoria: categoryId });
             setProductos(productos.map(p => p.id === productId ? { ...p, categoria: categoryId, categoria_nombre: categorias.find(c => c.id === parseInt(categoryId))?.nombre } : p));
@@ -62,7 +62,7 @@ export default function Inventario() {
         }
     };
 
-    const fetchKPIs = async () => {
+    const _fetchKPIs = async () => {
         try {
             setLoading(true);
             const [prodRes, catRes] = await Promise.all([
@@ -106,7 +106,7 @@ export default function Inventario() {
             setProdForm({ ...prodForm, unidad_medida: res.data.nombre });
             setIsUnitModalOpen(false);
             setUnitForm({ nombre: '', abreviatura: '' });
-        } catch (err) {
+        } catch (_err) {
             alert('Error al crear unidad de medida');
         }
     };
@@ -232,7 +232,7 @@ export default function Inventario() {
             await axiosInstance({ method, url, data: catForm });
             fetchData();
             setIsCatModalOpen(false);
-        } catch (err) {
+        } catch (_err) {
             setError('Error al guardar la categoría');
         }
     };
@@ -242,7 +242,7 @@ export default function Inventario() {
             try {
                 await axiosInstance.delete(`${API_BASE}categorias/${id}/`);
                 fetchData();
-            } catch (err) {
+            } catch (_err) {
                 setError('No se puede eliminar la categoría porque tiene productos asociados');
             }
         }
@@ -260,8 +260,8 @@ export default function Inventario() {
 
     // Calculate statistics
     const totalProductos = productos.length;
-    const productosBajoStock = productos.filter(p => p.stock_actual <= p.stock_minimo).length;
-    const valorTotalInventario = productos.reduce((sum, p) => sum + (Number(p.precio_venta) || 0) * (Number(p.stock_actual) || 0), 0);
+    const _productosBajoStock = productos.filter(p => p.stock_actual <= p.stock_minimo).length;
+    const _valorTotalInventario = productos.reduce((sum, p) => sum + (Number(p.precio_venta) || 0) * (Number(p.stock_actual) || 0), 0);
     const margenPromedio = productos.length > 0 
         ? Math.round(productos.reduce((sum, p) => {
             const pCompra = Number(p.precio_compra) || 0;

@@ -205,7 +205,7 @@ export class DemoDataSeeder {
             
             for (const cliente of demoData.clientes) {
                 try {
-                    const response = await axiosInstance.post(`${API_BASE}/crm/clientes/`, cliente);
+                    const _response = await axiosInstance.post(`${API_BASE}/crm/clientes/`, cliente);
                     console.log(`✅ Cliente creado: ${cliente.nombre}`);
                 } catch (error) {
                     if (error.response?.status === 400) {
@@ -226,7 +226,7 @@ export class DemoDataSeeder {
             
             for (const producto of demoData.productos) {
                 try {
-                    const response = await axiosInstance.post(`${API_BASE}/inventarios/productos/`, producto);
+                    const _response = await axiosInstance.post(`${API_BASE}/inventarios/productos/`, producto);
                     console.log(`✅ Producto creado: ${producto.nombre}`);
                 } catch (error) {
                     if (error.response?.status === 400) {
@@ -261,7 +261,7 @@ export class DemoDataSeeder {
                         gran_total: cotizacionData.detalles.reduce((sum, item) => sum + item.valor_total, 0) * 1.19
                     };
                     
-                    const response = await axiosInstance.post(`${API_BASE}/crm/cotizaciones/`, cotizacion);
+                    const _response = await axiosInstance.post(`${API_BASE}/crm/cotizaciones/`, cotizacion);
                     console.log(`✅ Cotización creada: ${cotizacion.asunto}`);
                 } catch (error) {
                     if (error.response?.status === 400) {
@@ -287,7 +287,7 @@ export class DemoDataSeeder {
                     await axiosInstance.delete(`${API_BASE}/crm/cotizaciones/${cotizacion.id}/`);
                 }
                 console.log('✅ Cotizaciones eliminadas');
-            } catch (error) {
+            } catch (_error) {
                 console.log('⚠️ No se pudieron eliminar cotizaciones');
             }
             
@@ -298,7 +298,7 @@ export class DemoDataSeeder {
                     await axiosInstance.delete(`${API_BASE}/inventarios/productos/${producto.id}/`);
                 }
                 console.log('✅ Productos eliminados');
-            } catch (error) {
+            } catch (_error) {
                 console.log('⚠️ No se pudieron eliminar productos');
             }
             
@@ -311,7 +311,7 @@ export class DemoDataSeeder {
                     }
                 }
                 console.log('✅ Clientes de demo eliminados');
-            } catch (error) {
+            } catch (_error) {
                 console.log('⚠️ No se pudieron eliminar clientes');
             }
             

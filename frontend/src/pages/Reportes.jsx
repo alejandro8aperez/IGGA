@@ -9,7 +9,7 @@ const API_BASE = BASE_URL;
 function Reportes() {
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [_error, setError] = useState(null);
 
     useEffect(() => {
         const fetchPowerBI = async () => {

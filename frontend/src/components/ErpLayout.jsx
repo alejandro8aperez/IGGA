@@ -19,7 +19,6 @@ const Nomina = lazy(() => import('../pages/Nomina'));
 const POS = lazy(() => import('../pages/POS'));
 const Facturacion = lazy(() => import('../pages/Facturacion'));
 const Marketing = lazy(() => import('../pages/Marketing'));
-const KAVE = lazy(() => import('../pages/KAVE'));
 const Produccion = lazy(() => import('../pages/Produccion'));
 const Calidad = lazy(() => import('../pages/Calidad'));
 const Configuracion = lazy(() => import('../pages/Configuracion'));
@@ -28,6 +27,7 @@ const Contratos = lazy(() => import('../pages/Contratos'));
 const Equipos = lazy(() => import('../pages/Equipos'));
 const FacturacionElectronica = lazy(() => import('../pages/FacturacionElectronica'));
 const Finanzas = lazy(() => import('../pages/Finanzas'));
+const Operaciones = lazy(() => import('../pages/Operaciones'));
 const FormatosISO9001 = lazy(() => import('../pages/FormatosISO9001'));
 const Informediarioproy = lazy(() => import('../pages/Informediarioproy'));
 const Mantenimiento = lazy(() => import('../pages/Mantenimiento'));
@@ -52,7 +52,6 @@ const moduleComponentMap = {
     '/pos': POS,
     '/facturacion': Facturacion,
     '/marketing': Marketing,
-    '/kave': KAVE,
     '/produccion': Produccion,
     '/calidad': Calidad,
     '/config': Configuracion,
@@ -124,7 +123,7 @@ export default function ErpLayout() {
 
             <aside className={`erp-sidebar ${isOpen ? 'open' : ''}`}>
                 <div className="erp-sidebar-header">
-                    <h2>8AMPERIOS</h2>
+                    <h2>IGGA</h2>
                     <button
                         type="button"
                         className="erp-sidebar-close"

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { AlertCircle, CheckCircle, X, Eye, EyeOff, Mail, Lock } from 'lucide-react';
 
 export default function DemoPage() {
@@ -398,7 +398,6 @@ export default function DemoPage() {
                     }}>
                         <li>CRM completo con gestión de clientes y cotizaciones</li>
                         <li>Cotizador profesional sin dependencia de Excel</li>
-                        <li>Diseñador de transformadores KAVE</li>
                         <li>Editor visual de formularios</li>
                         <li>Dashboard con métricas en tiempo real</li>
                     </ul>

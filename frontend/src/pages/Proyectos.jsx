@@ -33,7 +33,7 @@ function Proyectos() {
             setProyectos(resProy.data);
             setTareas(resTareas.data);
             setLoading(false);
-        } catch (err) {
+        } catch (_err) {
             setError('Error al cargar datos de Proyectos.');
             setLoading(false);
         }

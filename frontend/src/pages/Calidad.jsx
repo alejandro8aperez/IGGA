@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect } from 'react';
 import axiosInstance, { BASE_URL } from '../config/axiosConfig';
+import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, BookOpen, AlertOctagon, ClipboardCheck, Users, Search, Plus, Filter, FileText, CheckCircle, Clock, AlertTriangle, Palette } from 'lucide-react';
 
 const API_BASE = BASE_URL + 'calidad/';
@@ -45,7 +46,7 @@ function VistaDocumentacion() {
   const categorias = [
     { id: '1_base', title: '1. Base del Sistema (Manuales y Políticas)', desc: 'El núcleo de la ISO 9001 (Qué y Por qué)', color: '#818CF8' },
     { id: '2_procedimiento', title: '2. Procedimientos Obligatorios SGC', desc: 'Control docs, auditorías, NC y acciones correctoras', color: '#F472B6' },
-    { id: '3_instructivo', title: '3. Instructivos de Fabricación KAVE', desc: 'Bobinados, ensambles, test eléctricos', color: '#34D399' },
+    { id: '3_instructivo', title: '3. Instructivos de Producción', desc: 'Procedimientos de trabajo y buenas prácticas', color: '#34D399' },
     { id: '4_registro', title: '4. Formatos y Registros', desc: 'Evidencias objetivas: Fichas, certificados, actas', color: '#FBBF24' }
   ];
 
@@ -233,6 +234,7 @@ function VistaProveedores() {
 
 export default function CalidadISO() {
   const [tab, setTab] = useState('docs');
+  const navigate = useNavigate();
 
   return (
     <div className="container" style={{ position: 'relative' }}>

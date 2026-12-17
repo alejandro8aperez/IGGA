@@ -53,7 +53,7 @@ const ACTIVIDADES_INICIAL = [
 // ──────────────────────────────────────────────
 // Componente principal
 // ──────────────────────────────────────────────
-export default function Reportes({ informeId }) {
+export default function Reportes() {
   const navigate = useNavigate();
 
   const [lluvia, setLluvia] = useState(true);
